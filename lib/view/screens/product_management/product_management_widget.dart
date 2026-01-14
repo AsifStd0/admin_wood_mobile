@@ -1,0 +1,358 @@
+// Enhanced Bottom Sheet for Product Details
+import 'package:flutter/material.dart';
+import 'package:wood_service_admin/data/models/admin_model.dart';
+import 'package:wood_service_admin/data/models/product_model.dart';
+
+class ProductDetailBottomSheet extends StatelessWidget {
+  final Product product;
+  final VoidCallback onStatusToggle;
+  final Function(int) onStockUpdate;
+
+  const ProductDetailBottomSheet({
+    Key? key,
+    required this.product,
+    required this.onStatusToggle,
+    required this.onStockUpdate,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: 10,
+            bottom: 10,
+            left: 18,
+            right: 15,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with close button
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Product Details',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+
+              // Product Image
+              Container(
+                width: double.infinity,
+                height: 200,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  image: DecorationImage(
+                    image: NetworkImage(product.images.first),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              SizedBox(height: 10),
+
+              // Product Name and Status
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      product.name,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: product.isActive
+                          ? Colors.green.withOpacity(0.1)
+                          : Colors.red.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      product.isActive ? 'ACTIVE' : 'INACTIVE',
+                      style: TextStyle(
+                        color: product.isActive ? Colors.green : Colors.red,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8),
+
+              // Category and Rating
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      product.category,
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Icon(Icons.star, size: 16, color: Colors.amber),
+                  SizedBox(width: 4),
+                  Text(
+                    '${product.rating}',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  // Text(
+                  //   ' (${product.reviewCount} reviews)',
+                  //   style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  // ),
+                ],
+              ),
+              SizedBox(height: 10),
+
+              // Description
+              Text(
+                'Description',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              SizedBox(height: 8),
+              Text(
+                product.description,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 10),
+
+              // Details Grid
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                crossAxisSpacing: 6,
+                mainAxisSpacing: 6,
+                childAspectRatio: 2.4,
+                children: [
+                  _buildDetailItem(
+                    'Price',
+                    '\$${product.price.toStringAsFixed(2)}',
+                    Icons.attach_money,
+                  ),
+                  _buildDetailItem(
+                    'Stock',
+                    product.stock.toString(),
+                    Icons.inventory_2,
+                  ),
+                  _buildDetailItem('Seller', product.sellerName, Icons.person),
+                  _buildDetailItem(
+                    'Added',
+                    _formatDate(product.createdAt),
+                    Icons.calendar_today,
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+
+              // Action Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onStatusToggle,
+                      icon: Icon(
+                        product.isActive ? Icons.pause : Icons.play_arrow,
+                        size: 16,
+                      ),
+                      label: Text(product.isActive ? 'DEACTIVATE' : 'ACTIVATE'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: product.isActive
+                            ? Colors.orange
+                            : Colors.green,
+                        side: BorderSide(
+                          color: product.isActive
+                              ? Colors.orange
+                              : Colors.green,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => _showStockUpdateDialog(context),
+                      icon: Icon(Icons.inventory_2, size: 16),
+                      label: Text('UPDATE STOCK'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8),
+              Align(
+                alignment: Alignment.topRight,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('CLOSE'),
+                ),
+              ),
+              SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailItem(String label, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: Colors.grey[600]),
+          SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                Text(
+                  value,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showStockUpdateDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) =>
+          StockUpdateDialog(product: product, onUpdate: onStockUpdate),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day}/${date.month}/${date.year}';
+  }
+}
+
+// Stock Update Dialog
+class StockUpdateDialog extends StatefulWidget {
+  final Product product;
+  final Function(int) onUpdate;
+
+  const StockUpdateDialog({
+    Key? key,
+    required this.product,
+    required this.onUpdate,
+  }) : super(key: key);
+
+  @override
+  _StockUpdateDialogState createState() => _StockUpdateDialogState();
+}
+
+class _StockUpdateDialogState extends State<StockUpdateDialog> {
+  late TextEditingController _stockController;
+
+  @override
+  void initState() {
+    super.initState();
+    _stockController = TextEditingController(
+      text: widget.product.stock.toString(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Update Stock'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Current stock: ${widget.product.stock}'),
+          SizedBox(height: 16),
+          TextField(
+            controller: _stockController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: 'New Stock Quantity',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            final newStock =
+                int.tryParse(_stockController.text) ?? widget.product.stock;
+            widget.onUpdate(newStock);
+            Navigator.pop(context);
+            Navigator.pop(context); // Close the bottom sheet too
+          },
+          child: Text('Update'),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _stockController.dispose();
+    super.dispose();
+  }
+}

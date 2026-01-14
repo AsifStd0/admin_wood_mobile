@@ -19,38 +19,6 @@ class User {
   });
 }
 
-class Product {
-  final String id;
-  final String name;
-  final String description;
-  final double price;
-  final String category;
-  final String sellerId;
-  final String sellerName;
-  final List<String> images;
-  final bool isActive;
-  final int stock;
-  final DateTime createdAt;
-  final double rating;
-  final int reviewCount;
-
-  Product({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.price,
-    required this.category,
-    required this.sellerId,
-    required this.sellerName,
-    required this.images,
-    required this.isActive,
-    required this.stock,
-    required this.createdAt,
-    this.rating = 0.0,
-    this.reviewCount = 0,
-  });
-}
-
 class Order {
   final String id;
   final String buyerId;
