@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service_admin/Notificaion/notificaion_screen.dart';
 
 class DashboardHomeScreen extends StatefulWidget {
   const DashboardHomeScreen({super.key});
@@ -9,7 +8,7 @@ class DashboardHomeScreen extends StatefulWidget {
 }
 
 class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
-  // Sample data - replace with your actual data
+  // Sample data
   final Map<String, dynamic> _stats = {
     'totalRevenue': 45670,
     'activeSellers': 156,
@@ -18,50 +17,69 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
     'totalProducts': 2345,
     'pendingOrders': 89,
     'pendingSellers': 24,
+    'customProducts': 45,
+    'readyProducts': 210,
   };
 
-  final List<Map<String, dynamic>> _recentActivities = [
+  final List<Map<String, dynamic>> _topProducts = [
     {
-      'icon': Icons.store_rounded,
-      'title': 'New seller registered: WoodCraft Co.',
-      'time': '5 min ago',
-      'color': Colors.blue,
-      'type': 'seller',
+      'name': 'Wooden Dining Table',
+      'type': 'Ready',
+      'category': 'Tables',
+      'stock': 15,
+      'price': 2500,
+      'status': 'Active',
+      'location': 'Internal',
     },
     {
-      'icon': Icons.shopping_cart_rounded,
-      'title': 'New order #1234 received',
-      'time': '12 min ago',
-      'color': Colors.green,
-      'type': 'order',
+      'name': 'Modern Custom Sofa',
+      'type': 'Custom',
+      'category': 'Sofa',
+      'stock': 'Custom',
+      'price': 'From 8,000',
+      'status': 'Active',
+      'location': 'Internal',
+      'isAd': true,
     },
     {
-      'icon': Icons.warning_rounded,
-      'title': 'Product "Oak Table" reported',
-      'time': '25 min ago',
-      'color': Colors.orange,
-      'type': 'product',
+      'name': 'Outdoor Pergola',
+      'type': 'Ready',
+      'category': 'Outdoor',
+      'stock': 0,
+      'price': 12000,
+      'status': 'Out of Stock',
+      'location': 'External',
     },
     {
-      'icon': Icons.payment_rounded,
-      'title': 'Payment of \$250 processed',
-      'time': '1 hour ago',
-      'color': Colors.purple,
-      'type': 'payment',
+      'name': 'Kitchen Cabinet Set',
+      'type': 'Ready',
+      'category': 'Kitchen',
+      'stock': 8,
+      'price': 4500,
+      'status': 'Active',
+      'location': 'Internal',
     },
-    {
-      'icon': Icons.people_rounded,
-      'title': 'New buyer registered: John Doe',
-      'time': '2 hours ago',
-      'color': Colors.teal,
-      'type': 'buyer',
-    },
+  ];
+
+  final List<String> _statuses = [
+    'All',
+    'Active',
+    'Pending',
+    'Draft',
+    'Cancelled',
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        foregroundColor: Colors.black,
+        title: const Text('Dashboard Home'),
+        automaticallyImplyLeading: false,
+      ),
       body: CustomScrollView(
         slivers: [
           // Dashboard Content
@@ -69,18 +87,25 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
             delegate: SliverChildListDelegate([
               // Welcome Section
               _buildWelcomeSection(),
-              const SizedBox(height: 20),
 
               // Quick Stats Grid
-              _buildQuickStatsGrid(),
+              _buildStatsOverview(),
               const SizedBox(height: 24),
 
-              // Charts & Analytics Section
-              _buildAnalyticsSection(),
+              // Product Type Summary
+              _buildProductTypeSection(),
               const SizedBox(height: 24),
 
-              // Recent Activities
-              _buildRecentActivities(),
+              // Products Table Header
+              _buildProductsHeader(),
+              const SizedBox(height: 6),
+
+              // Category & Status Filters
+              _buildFilterSection(),
+              const SizedBox(height: 16),
+
+              // Products Table
+              _buildProductsTable(),
 
               const SizedBox(height: 80), // Bottom padding
             ]),
@@ -102,130 +127,127 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.blue.shade600, Colors.purple.shade600],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.3),
-            blurRadius: 15,
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
             offset: const Offset(0, 5),
           ),
         ],
+        border: Border.all(color: Colors.grey[200]!),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$greeting, Admin! 👋',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Here\'s what\'s happening with your marketplace today',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${_stats['totalOrders']} orders today',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.analytics_rounded,
-              color: Colors.white,
-              size: 40,
-            ),
+          Row(
+            children: [
+              _buildStatMiniCard(
+                title: 'Total Revenue',
+                value: '\$${_stats['totalRevenue'].toStringAsFixed(2)}',
+                color: Colors.green,
+              ),
+              const SizedBox(width: 8),
+              _buildStatMiniCard(
+                title: 'Active Orders',
+                value: _stats['totalOrders'].toString(),
+                color: Colors.orange,
+              ),
+              const SizedBox(width: 8),
+              _buildStatMiniCard(
+                title: 'Pending',
+                value: '${_stats['pendingOrders']} orders',
+                color: Colors.red,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQuickStatsGrid() {
+  Widget _buildStatMiniCard({
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withOpacity(0.1)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsOverview() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 1,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.1,
         children: [
           _buildStatCard(
-            title: 'Total Revenue',
-            value: '\$${_stats['totalRevenue'].toString()}',
-            subtitle: '+12% from last month',
-            color: Colors.green,
-            icon: Icons.attach_money_rounded,
-            onTap: () {
-              // Navigate to revenue analytics
-            },
-          ),
-          _buildStatCard(
-            title: 'Active Sellers',
+            title: 'Total Sellers',
             value: _stats['activeSellers'].toString(),
-            subtitle: '${_stats['pendingSellers']} pending approval',
+            subtitle: '${_stats['pendingSellers']} pending',
             color: Colors.blue,
             icon: Icons.store_rounded,
-            onTap: () {
-              // Navigate to seller management
-            },
+            trend: '+12 this month',
           ),
           _buildStatCard(
             title: 'Total Buyers',
             value: _stats['totalBuyers'].toString(),
-            subtitle: '+45 this week',
-            color: Colors.orange,
+            subtitle: 'Marketplace users',
+            color: Colors.purple,
             icon: Icons.people_rounded,
-            onTap: () {
-              // Navigate to buyer management
-            },
+            trend: '+45 this week',
           ),
           _buildStatCard(
-            title: 'Pending Orders',
-            value: _stats['pendingOrders'].toString(),
-            subtitle: 'Need immediate attention',
-            color: Colors.red,
-            icon: Icons.pending_actions_rounded,
-            onTap: () {
-              // Navigate to order management
-            },
+            title: 'Total Products',
+            value: _stats['totalProducts'].toString(),
+            subtitle: 'Listed items',
+            color: Colors.green,
+            icon: Icons.inventory_2_rounded,
+            trend: '+23 new',
+          ),
+          _buildStatCard(
+            title: 'Custom Orders',
+            value: _stats['customProducts'].toString(),
+            subtitle: 'Special requests',
+            color: Colors.orange,
+            icon: Icons.design_services_rounded,
+            trend: '+8 pending',
           ),
         ],
       ),
@@ -238,80 +260,99 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
     required String subtitle,
     required Color color,
     required IconData icon,
-    required VoidCallback onTap,
+    required String trend,
   }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: color, size: 20),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: Colors.grey[400]),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: color,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
+        ],
+        border: Border.all(color: Colors.grey[100]!),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    trend,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Colors.green,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildAnalyticsSection() {
+  Widget _buildProductTypeSection() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Performance Analytics',
+            'Product Types',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -322,20 +363,20 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
           Row(
             children: [
               Expanded(
-                child: _buildAnalyticsCard(
-                  title: 'Order Growth',
-                  value: '+23%',
-                  subtitle: 'This month',
-                  color: Colors.green,
+                child: _buildProductTypeCard(
+                  title: 'Ready Products',
+                  count: _stats['readyProducts'],
+                  color: Colors.blue,
+                  percentage: 85,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                child: _buildAnalyticsCard(
-                  title: 'User Growth',
-                  value: '+15%',
-                  subtitle: 'This month',
-                  color: Colors.blue,
+                child: _buildProductTypeCard(
+                  title: 'Custom Products',
+                  count: _stats['customProducts'],
+                  color: Colors.orange,
+                  percentage: 15,
                 ),
               ),
             ],
@@ -345,191 +386,89 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
     );
   }
 
-  Widget _buildAnalyticsCard({
+  Widget _buildProductTypeCard({
     required String title,
-    required String value,
-    required String subtitle,
+    required int count,
     required Color color,
+    required int percentage,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
+        border: Border.all(color: Colors.grey[100]!),
       ),
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Column(
-      children: [
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: color, size: 24),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey[700],
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRecentActivities() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Recent Activities',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  title == 'Ready Products'
+                      ? Icons.inventory_2_rounded
+                      : Icons.design_services_rounded,
+                  color: color,
+                  size: 20,
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  // View all activities
-                },
-                child: Text(
-                  'View All',
-                  style: TextStyle(
-                    color: Colors.blue[600],
-                    fontWeight: FontWeight.w500,
-                  ),
+              Text(
+                '$percentage%',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: color,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 30),
+          Text(
+            count.toString(),
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           const SizedBox(height: 8),
-          ..._recentActivities.map(
-            (activity) => _buildActivityItem(
-              icon: activity['icon'] as IconData,
-              title: activity['title'] as String,
-              time: activity['time'] as String,
-              color: activity['color'] as Color,
-              type: activity['type'] as String,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActivityItem({
-    required IconData icon,
-    required String title,
-    required String time,
-    required Color color,
-    required String type,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            height: 4,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(2),
             ),
-            child: Icon(icon, size: 18, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: percentage / 100,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  time,
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              type.toUpperCase(),
-              style: TextStyle(
-                fontSize: 9,
-                color: color,
-                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -537,272 +476,476 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
       ),
     );
   }
+
+  Widget _buildProductsHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'Products Overview',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SizedBox(
+        height: 40,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: _statuses.length,
+          separatorBuilder: (context, index) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final status = _statuses[index];
+            bool isSelected = status == 'All'; // Or use your selection logic
+
+            return FilterChip(
+              label: Text(
+                status,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isSelected ? Colors.blue : Colors.grey[700],
+                ),
+              ),
+              selected: isSelected,
+              onSelected: (selected) {
+                // Handle status filter selection
+                setState(() {
+                  // Update selection logic here
+                });
+              },
+              backgroundColor: isSelected ? Colors.blue[50] : Colors.grey[50],
+              selectedColor: Colors.blue[50],
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.blue : Colors.grey[700],
+                fontWeight: FontWeight.w500,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(
+                  color: isSelected ? Colors.blue : Colors.grey[300]!,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // Table Rows with Horizontal Scrolling
+  _buildProductsTable() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          border: Border.all(color: Colors.grey[100]!),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: MediaQuery.of(context).size.width - 32,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Table Header - Fixed Width
+                Container(
+                  width: 1000, // Fixed width for all columns
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: Colors.grey[200]!),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(
+                        width: 250,
+                        child: Text(
+                          'Product',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: Text(
+                          'Type',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: Text(
+                          'Category',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: Text(
+                          'Stock',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 120,
+                        child: Text(
+                          'Price',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: Text(
+                          'Status',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 150,
+                        child: Text(
+                          'Actions',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Table Rows - Fixed Width
+                ..._topProducts.map((product) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: Colors.grey[100]!),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 250,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product['name'],
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                product['location'],
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[500],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 100,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: product['type'] == 'Custom'
+                                  ? Colors.orange[50]
+                                  : Colors.blue[50],
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              product['type'],
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: product['type'] == 'Custom'
+                                    ? Colors.orange[600]
+                                    : Colors.blue[600],
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 100,
+                          child: Text(
+                            product['category'],
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 100,
+                          child: product['stock'] == 'Custom'
+                              ? Text(
+                                  'Custom',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.orange[600],
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                )
+                              : Row(
+                                  children: [
+                                    Icon(
+                                      product['stock'] == 0
+                                          ? Icons.cancel_outlined
+                                          : Icons.check_circle_outline,
+                                      size: 14,
+                                      color: product['stock'] == 0
+                                          ? Colors.red
+                                          : Colors.green,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      product['stock'].toString(),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: product['stock'] == 0
+                                            ? Colors.red
+                                            : Colors.green,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                        SizedBox(
+                          width: 120,
+                          child: Text(
+                            product['price'] is String
+                                ? product['price']
+                                : '\$${product['price']}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 100,
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: product['status'] == 'Active'
+                                      ? Colors.green
+                                      : product['status'] == 'Out of Stock'
+                                      ? Colors.red
+                                      : Colors.orange,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  product['status'],
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: product['status'] == 'Active'
+                                        ? Colors.green
+                                        : product['status'] == 'Out of Stock'
+                                        ? Colors.red
+                                        : Colors.orange,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (product['isAd'] == true) ...[
+                                const SizedBox(width: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue[50],
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: Colors.blue[100]!,
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'AD',
+                                    style: TextStyle(
+                                      fontSize: 8,
+                                      color: Colors.blue,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 150,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                onPressed: () {},
+                                icon: const Icon(
+                                  Icons.remove_red_eye_outlined,
+                                  size: 18,
+                                ),
+                                color: Colors.blue,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                              IconButton(
+                                onPressed: () {},
+                                icon: const Icon(Icons.edit_outlined, size: 18),
+                                color: Colors.green,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                              if (product['stock'] == 0) ...[
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: const Icon(
+                                    Icons.inventory_outlined,
+                                    size: 18,
+                                  ),
+                                  color: Colors.orange,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ],
+                              if (product['type'] == 'Ready' &&
+                                  product['stock'] > 0) ...[
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: const Icon(
+                                    Icons.rocket_launch_outlined,
+                                    size: 18,
+                                  ),
+                                  color: Colors.purple,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+
+                // Table Footer - Fixed Width
+                Container(
+                  width: 1000,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: Colors.grey[200]!)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Showing 1 to ${_topProducts.length} of 189 products',
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () {},
+                            icon: const Icon(Icons.chevron_left_rounded),
+                            color: Colors.grey[600],
+                            iconSize: 20,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            onPressed: () {},
+                            icon: const Icon(Icons.chevron_right_rounded),
+                            color: Colors.blue,
+                            iconSize: 20,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
-// import 'package:flutter/material.dart';
-// import 'package:wood_service_admin/Notivicaion/notificaion_screen.dart';
-
-// class DashboardHomeScreen extends StatelessWidget {
-//   const DashboardHomeScreen({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.grey[50],
-//       appBar: AppBar(
-//         title: const Text('Admin Dashboard'),
-//         backgroundColor: Colors.white,
-//         elevation: 0,
-//         actions: [
-//           IconButton(
-//             icon: const Icon(Icons.notifications_rounded),
-//             onPressed: () {
-//               Navigator.of(context).push(
-//                 MaterialPageRoute(
-//                   builder: (_) {
-//                     return NotificationScreen();
-//                   },
-//                 ),
-//               );
-//             },
-//           ),
-//         ],
-//       ),
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           children: [
-//             // Welcome Section
-//             _buildWelcomeSection(),
-//             const SizedBox(height: 24),
-
-//             // Quick Stats
-//             _buildQuickStats(),
-//             const SizedBox(height: 24),
-
-//             // Recent Activity
-//             _buildRecentActivity(),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildWelcomeSection() {
-//     final hour = DateTime.now().hour;
-//     String greeting = hour < 12
-//         ? 'Good morning'
-//         : hour < 17
-//         ? 'Good afternoon'
-//         : 'Good evening';
-
-//     return Container(
-//       padding: const EdgeInsets.all(20),
-//       decoration: BoxDecoration(
-//         gradient: LinearGradient(
-//           begin: Alignment.topLeft,
-//           end: Alignment.bottomRight,
-//           colors: [Colors.blue.shade50, Colors.purple.shade50],
-//         ),
-//         borderRadius: BorderRadius.circular(16),
-//       ),
-//       child: Row(
-//         children: [
-//           Expanded(
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Text(
-//                   '$greeting, Admin! 👋',
-//                   style: const TextStyle(
-//                     fontSize: 20,
-//                     fontWeight: FontWeight.bold,
-//                     color: Colors.black87,
-//                   ),
-//                 ),
-//                 const SizedBox(height: 8),
-//                 Text(
-//                   'Manage your wood service marketplace efficiently',
-//                   style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-//                 ),
-//               ],
-//             ),
-//           ),
-//           Container(
-//             padding: const EdgeInsets.all(12),
-//             decoration: BoxDecoration(
-//               color: Colors.blue.withOpacity(0.2),
-//               shape: BoxShape.circle,
-//             ),
-//             child: const Icon(
-//               Icons.admin_panel_settings_rounded,
-//               color: Colors.blue,
-//               size: 32,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildQuickStats() {
-//     return GridView.count(
-//       shrinkWrap: true,
-//       physics: const NeverScrollableScrollPhysics(),
-//       crossAxisCount: 2,
-//       crossAxisSpacing: 12,
-//       mainAxisSpacing: 12,
-//       childAspectRatio: 1,
-//       children: [
-//         _buildStatCard(
-//           title: 'Total Revenue',
-//           value: '\$45,670',
-//           subtitle: '+12% growth',
-//           color: Colors.green,
-//           icon: Icons.attach_money_rounded,
-//         ),
-//         _buildStatCard(
-//           title: 'Active Sellers',
-//           value: '156',
-//           subtitle: '24 pending',
-//           color: Colors.blue,
-//           icon: Icons.store_rounded,
-//         ),
-//         _buildStatCard(
-//           title: 'Total Orders',
-//           value: '1,234',
-//           subtitle: '89 pending',
-//           color: Colors.orange,
-//           icon: Icons.shopping_cart_rounded,
-//         ),
-//         _buildStatCard(
-//           title: 'Products',
-//           value: '2,345',
-//           subtitle: '67 pending',
-//           color: Colors.purple,
-//           icon: Icons.inventory_2_rounded,
-//         ),
-//       ],
-//     );
-//   }
-
-//   Widget _buildStatCard({
-//     required String title,
-//     required String value,
-//     required String subtitle,
-//     required Color color,
-//     required IconData icon,
-//   }) {
-//     return Card(
-//       elevation: 2,
-//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-//       child: Padding(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Container(
-//               padding: const EdgeInsets.all(8),
-//               decoration: BoxDecoration(
-//                 color: color.withOpacity(0.1),
-//                 borderRadius: BorderRadius.circular(8),
-//               ),
-//               child: Icon(icon, color: color, size: 20),
-//             ),
-//             const SizedBox(height: 12),
-//             Text(
-//               value,
-//               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-//             ),
-//             const SizedBox(height: 4),
-//             Text(
-//               title,
-//               style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-//             ),
-//             const SizedBox(height: 2),
-//             Text(subtitle, style: TextStyle(fontSize: 10, color: color)),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildRecentActivity() {
-//     final activities = [
-//       {
-//         'icon': Icons.store_rounded,
-//         'title': 'New seller registered',
-//         'time': '5 min ago',
-//         'color': Colors.blue,
-//       },
-//       {
-//         'icon': Icons.shopping_cart_rounded,
-//         'title': 'New order #1234',
-//         'time': '12 min ago',
-//         'color': Colors.green,
-//       },
-//       {
-//         'icon': Icons.warning_rounded,
-//         'title': 'Product reported',
-//         'time': '25 min ago',
-//         'color': Colors.orange,
-//       },
-//       {
-//         'icon': Icons.payment_rounded,
-//         'title': 'Payment processed',
-//         'time': '1 hour ago',
-//         'color': Colors.purple,
-//       },
-//     ];
-
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         const Text(
-//           'Recent Activity',
-//           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-//         ),
-//         const SizedBox(height: 16),
-//         ...activities.map(
-//           (activity) => _buildActivityItem(
-//             icon: activity['icon'] as IconData,
-//             title: activity['title'] as String,
-//             time: activity['time'] as String,
-//             color: activity['color'] as Color,
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-
-//   Widget _buildActivityItem({
-//     required IconData icon,
-//     required String title,
-//     required String time,
-//     required Color color,
-//   }) {
-//     return Container(
-//       margin: const EdgeInsets.only(bottom: 8),
-//       padding: const EdgeInsets.all(12),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(8),
-//         border: Border.all(color: Colors.grey[200]!),
-//       ),
-//       child: Row(
-//         children: [
-//           Container(
-//             padding: const EdgeInsets.all(6),
-//             decoration: BoxDecoration(
-//               color: color.withOpacity(0.1),
-//               borderRadius: BorderRadius.circular(6),
-//             ),
-//             child: Icon(icon, size: 16, color: color),
-//           ),
-//           const SizedBox(width: 12),
-//           Expanded(child: Text(title, style: const TextStyle(fontSize: 14))),
-//           Text(time, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-//         ],
-//       ),
-//     );
-//   }
-// }
