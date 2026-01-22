@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
-import 'package:wood_service_admin/admin_new/advance_dahboard.dart';
+import 'package:get/get.dart';
+import 'package:wood_service_admin/core/constants/app_strings.dart';
+import 'package:wood_service_admin/core/locator/service_locator.dart';
+import 'package:wood_service_admin/core/routes/app_routes.dart';
+import 'package:wood_service_admin/core/theme/app_color.dart';
 import 'package:wood_service_admin/view/screens/login/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize service locator
+  await setupServiceLocator();
+
   runApp(const MyApp());
 }
 
@@ -14,31 +21,34 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Wood Service Admin',
+      title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
-      // home: AdminDashboardScreen(),
-      home: AdminLoginScreen(),
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        primaryColor: AppColors.primary,
+        useMaterial3: true,
+        scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.white,
+          elevation: 0,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          titleTextStyle: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      initialRoute: AppRoutes.login,
+      getPages: [
+        GetPage(name: AppRoutes.login, page: () => const AdminLoginScreen()),
+        // Add more routes as needed
+      ],
+      // Fallback to login if route not found
+      unknownRoute: GetPage(
+        name: '/notfound',
+        page: () => const Scaffold(body: Center(child: Text('Page not found'))),
+      ),
     );
   }
 }
-
-
-
-// Manage sellers (approve/reject, view profile, warnings)
-
-// Manage products (approve/reject, edit, block, feature)
-
-// Manage orders (track status, update, view details)
-
-// Manage buyers/users (ban, notifications, reset password)
-
-// Manage payments & transactions (track, filter, reports)
-
-// Send notifications & messages (broadcast or custom)
-
-// View reports & analytics (sales trends, top sellers/products)
-
-// Configure settings (categories, commissions, site info)
-
-// Ensure security & audit (login activity, warnings, data export)

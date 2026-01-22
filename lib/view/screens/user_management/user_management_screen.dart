@@ -211,7 +211,7 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Buyer Management', showBackButton: false),
+      appBar: CustomAppBar(title: 'Buyer Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: SingleChildScrollView(
@@ -244,7 +244,6 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
   Widget _buildStatisticsCards() {
     final totalUsers = users.length;
     final buyers = users.where((u) => u.type == 'Buyer').length;
-    final sellers = users.where((u) => u.type == 'Seller').length;
     final blocked = users.where((u) => u.isBlocked).length;
 
     return GridView.count(
@@ -270,11 +269,13 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
           '${(buyers / totalUsers * 100).toStringAsFixed(1)}% of total',
         ),
         _buildAdvancedStatCard(
-          'Sellers',
-          sellers.toString(),
+          'Active',
+          // sellers.toString(),
+          (totalUsers - blocked).toString(),
           Icons.store_mall_directory_outlined,
           Colors.orange,
-          '${(sellers / totalUsers * 100).toStringAsFixed(1)}% of total',
+          // '${( / totalUsers * 100).toStringAsFixed(1)}% of total',
+          '${((totalUsers - blocked) / totalUsers * 100).toStringAsFixed(1)}% of total',
         ),
         _buildAdvancedStatCard(
           'Blocked',

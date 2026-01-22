@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/admin_new/advance_dahboard.dart';
+import 'package:wood_service_admin/admin_new/dashboard_home.dart';
 import 'package:wood_service_admin/core/theme/app_color.dart';
 import 'package:wood_service_admin/view/widgets/custom_button.dart';
 import 'package:wood_service_admin/view/widgets/custom_textfield.dart';
@@ -56,7 +57,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) {
-                                return AdminDashboardScreen();
+                                return DashboardHomeScreen(
+                                  stats: {
+                                    'totalRevenue': 1283.95,
+                                    'totalOrders': 41.23,
+                                    'pendingOrders': 9.4,
+                                  },
+                                  username: 'Asif',
+                                );
                               },
                             ),
                           );

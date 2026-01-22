@@ -39,7 +39,18 @@ dependencies:
   curved_navigation_bar: ^1.0.6
   carousel_slider: ^5.1.1
   syncfusion_flutter_charts: ^31.1.19
-  fl_chart: ^0.66.0 
+  fl_chart: ^0.66.0
+  
+  # Service Locator
+  get_it: ^7.7.0
+  
+  # Network & API
+  dio: ^5.4.0
+  http: ^1.1.2
+  
+  # Storage
+  shared_preferences: ^2.2.2 
+  image_picker: ^1.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

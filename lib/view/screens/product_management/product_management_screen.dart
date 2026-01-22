@@ -327,7 +327,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Product Management', showBackButton: false),
+      appBar: CustomAppBar(title: 'Product Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: _isLoading
