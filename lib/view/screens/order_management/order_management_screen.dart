@@ -278,7 +278,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Order Management', showBackButton: false),
+      appBar: CustomAppBar(title: 'Order Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: _isLoading

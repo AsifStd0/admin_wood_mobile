@@ -64,7 +64,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Admin Settings', showBackButton: false),
+      appBar: CustomAppBar(title: 'Admin Settings', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -77,9 +77,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               _buildGeneralSettings(),
               const SizedBox(height: 24),
 
-              _buildCommissionSettings(),
-              const SizedBox(height: 24),
-
+              // _buildCommissionSettings(),
+              // const SizedBox(height: 24),
               _buildSecuritySettings(),
               const SizedBox(height: 24),
 
@@ -155,53 +154,53 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
   }
 
-  Widget _buildCommissionSettings() {
-    return _buildSettingsSection(
-      title: 'Commission & Payments',
-      icon: Icons.attach_money,
-      children: [
-        _buildSettingItem(
-          icon: Icons.percent,
-          title: 'Payment History',
-          value: 'Transcation History',
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) {
-                  return PaymentManagementScreen();
-                },
-              ),
-            );
-            // PaymentManagementScreen(),
-          },
-        ),
-        _buildSettingItem(
-          icon: Icons.percent,
-          title: 'Commission Rate',
-          value: '${_commissionRate.toStringAsFixed(1)}%',
-          onTap: () => _showCommissionDialog(),
-        ),
-        // _buildSettingItem(
-        //   icon: Icons.currency_exchange,
-        //   title: 'Default Currency',
-        //   value: _selectedCurrency,
-        //   onTap: () => _showCurrencyDialog(),
-        // ),
-        // _buildSettingItem(
-        //   icon: Icons.payment,
-        //   title: 'Payment Methods',
-        //   value: 'Credit Card, PayPal, Bank Transfer',
-        //   onTap: () => _showPaymentMethodsDialog(),
-        // ),
-        // _buildSettingItem(
-        //   icon: Icons.schedule,
-        //   title: 'Payout Schedule',
-        //   value: 'Every 15 days',
-        //   onTap: _showPayoutScheduleDialog,
-        // ),
-      ],
-    );
-  }
+  // Widget _buildCommissionSettings() {
+  //   return _buildSettingsSection(
+  //     title: 'Commission & Payments',
+  //     icon: Icons.attach_money,
+  //     children: [
+  //       _buildSettingItem(
+  //         icon: Icons.percent,
+  //         title: 'Payment History',
+  //         value: 'Transcation History',
+  //         onTap: () {
+  //           Navigator.of(context).push(
+  //             MaterialPageRoute(
+  //               builder: (_) {
+  //                 return PaymentManagementScreen();
+  //               },
+  //             ),
+  //           );
+  //           // PaymentManagementScreen(),
+  //         },
+  //       ),
+  //       _buildSettingItem(
+  //         icon: Icons.percent,
+  //         title: 'Commission Rate',
+  //         value: '${_commissionRate.toStringAsFixed(1)}%',
+  //         onTap: () => _showCommissionDialog(),
+  //       ),
+  //       // _buildSettingItem(
+  //       //   icon: Icons.currency_exchange,
+  //       //   title: 'Default Currency',
+  //       //   value: _selectedCurrency,
+  //       //   onTap: () => _showCurrencyDialog(),
+  //       // ),
+  //       // _buildSettingItem(
+  //       //   icon: Icons.payment,
+  //       //   title: 'Payment Methods',
+  //       //   value: 'Credit Card, PayPal, Bank Transfer',
+  //       //   onTap: () => _showPaymentMethodsDialog(),
+  //       // ),
+  //       // _buildSettingItem(
+  //       //   icon: Icons.schedule,
+  //       //   title: 'Payout Schedule',
+  //       //   value: 'Every 15 days',
+  //       //   onTap: _showPayoutScheduleDialog,
+  //       // ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildSecuritySettings() {
     return _buildSettingsSection(
