@@ -295,7 +295,7 @@ class _SellerManagementScreenState extends State<SellerManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Seller Management', showBackButton: false),
+      appBar: CustomAppBar(title: 'Seller Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: _isLoading
