@@ -1,109 +1,217 @@
-// admin_model.dart
-class User {
+/// Admin Model based on MongoDB structure and API response
+class AdminModel {
   final String id;
   final String name;
   final String email;
-  final String type; // 'Buyer' or 'Seller'
-  final String avatar;
-  final bool isBlocked;
-  final DateTime joinDate;
+  final String phone;
+  final List<String> roles;
+  final String? profileImage;
+  final Map<String, dynamic>? address;
+  final String? businessName;
+  final String? shopName;
+  final String? businessDescription;
+  final String? businessAddress;
+  final String? iban;
+  final String? shopLogo;
+  final String? shopBanner;
+  final String? businessLicense;
+  final String? taxCertificate;
+  final String? identityProof;
 
-  User({
+  AdminModel({
     required this.id,
     required this.name,
     required this.email,
-    required this.type,
-    required this.avatar,
-    required this.isBlocked,
-    required this.joinDate,
+    required this.phone,
+    required this.roles,
+    this.profileImage,
+    this.address,
+    this.businessName,
+    this.shopName,
+    this.businessDescription,
+    this.businessAddress,
+    this.iban,
+    this.shopLogo,
+    this.shopBanner,
+    this.businessLicense,
+    this.taxCertificate,
+    this.identityProof,
   });
+
+  /// Create AdminModel from JSON (API response)
+  factory AdminModel.fromJson(Map<String, dynamic> json) {
+    return AdminModel(
+      id: json['_id'] ?? json['id'] ?? '',
+      name: json['name'] ?? '',
+      email: json['email'] ?? '',
+      phone: json['phone'] ?? '',
+      roles: json['roles'] != null
+          ? List<String>.from(json['roles'])
+          : ['admin'],
+      profileImage: json['profileImage'],
+      address: json['address'] != null && json['address'] is Map
+          ? Map<String, dynamic>.from(json['address'])
+          : null,
+      businessName: json['businessName'],
+      shopName: json['shopName'],
+      businessDescription: json['businessDescription'],
+      businessAddress: json['businessAddress'],
+      iban: json['iban'],
+      shopLogo: json['shopLogo'],
+      shopBanner: json['shopBanner'],
+      businessLicense: json['businessLicense'],
+      taxCertificate: json['taxCertificate'],
+      identityProof: json['identityProof'],
+    );
+  }
+
+  /// Convert AdminModel to JSON
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'id': id,
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'roles': roles,
+      'profileImage': profileImage,
+      'address': address,
+      'businessName': businessName,
+      'shopName': shopName,
+      'businessDescription': businessDescription,
+      'businessAddress': businessAddress,
+      'iban': iban,
+      'shopLogo': shopLogo,
+      'shopBanner': shopBanner,
+      'businessLicense': businessLicense,
+      'taxCertificate': taxCertificate,
+      'identityProof': identityProof,
+    };
+  }
+
+  /// Check if user is admin
+  bool get isAdmin => roles.contains('admin');
+
+  /// Create a copy with updated fields
+  AdminModel copyWith({
+    String? id,
+    String? name,
+    String? email,
+    String? phone,
+    List<String>? roles,
+    String? profileImage,
+    Map<String, dynamic>? address,
+    String? businessName,
+    String? shopName,
+    String? businessDescription,
+    String? businessAddress,
+    String? iban,
+    String? shopLogo,
+    String? shopBanner,
+    String? businessLicense,
+    String? taxCertificate,
+    String? identityProof,
+  }) {
+    return AdminModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      roles: roles ?? this.roles,
+      profileImage: profileImage ?? this.profileImage,
+      address: address ?? this.address,
+      businessName: businessName ?? this.businessName,
+      shopName: shopName ?? this.shopName,
+      businessDescription: businessDescription ?? this.businessDescription,
+      businessAddress: businessAddress ?? this.businessAddress,
+      iban: iban ?? this.iban,
+      shopLogo: shopLogo ?? this.shopLogo,
+      shopBanner: shopBanner ?? this.shopBanner,
+      businessLicense: businessLicense ?? this.businessLicense,
+      taxCertificate: taxCertificate ?? this.taxCertificate,
+      identityProof: identityProof ?? this.identityProof,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'AdminModel(id: $id, name: $name, email: $email, roles: $roles)';
+  }
 }
 
-class Order {
-  final String id;
-  final String buyerId;
-  final String buyerName;
-  final String sellerId;
-  final String sellerName;
-  final List<OrderItem> items;
-  final double totalAmount;
-  final String
-  status; // 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'
-  final String paymentStatus; // 'pending', 'paid', 'failed', 'refunded'
-  final DateTime orderDate;
-  final DateTime? deliveryDate;
-  final String shippingAddress;
+/// Login Request Model
+class LoginRequest {
+  final String email;
+  final String password;
+  final String role;
 
-  Order({
-    required this.id,
-    required this.buyerId,
-    required this.buyerName,
-    required this.sellerId,
-    required this.sellerName,
-    required this.items,
-    required this.totalAmount,
-    required this.status,
-    required this.paymentStatus,
-    required this.orderDate,
-    this.deliveryDate,
-    required this.shippingAddress,
+  LoginRequest({
+    required this.email,
+    required this.password,
+    this.role = 'admin',
   });
+
+  Map<String, dynamic> toJson() {
+    return {'email': email, 'password': password, 'role': role};
+  }
 }
 
-class OrderItem {
-  final String productId;
-  final String productName;
-  final int quantity;
-  final double price;
-  final String image;
+/// Login Response Model based on actual API response structure
+class LoginResponse {
+  final bool success;
+  final String? token;
+  final String? refreshToken;
+  final AdminModel? admin;
+  final String? message;
 
-  OrderItem({
-    required this.productId,
-    required this.productName,
-    required this.quantity,
-    required this.price,
-    required this.image,
+  LoginResponse({
+    required this.success,
+    this.token,
+    this.refreshToken,
+    this.admin,
+    this.message,
   });
-}
 
-class Payment {
-  final String id;
-  final String orderId;
-  final String userId;
-  final String userName;
-  final double amount;
-  final String paymentMethod;
-  final String status; // 'success', 'failed', 'pending', 'refunded'
-  final DateTime paymentDate;
-  final String transactionId;
+  /// Parse from actual API response structure:
+  /// {
+  ///   "success": true,
+  ///   "message": "Login successful",
+  ///   "data": {
+  ///     "user": { ... },
+  ///     "token": "..."
+  ///   }
+  /// }
+  factory LoginResponse.fromJson(Map<String, dynamic> json) {
+    final data = json['data'];
+    AdminModel? admin;
+    String? token;
 
-  Payment({
-    required this.id,
-    required this.orderId,
-    required this.userId,
-    required this.userName,
-    required this.amount,
-    required this.paymentMethod,
-    required this.status,
-    required this.paymentDate,
-    required this.transactionId,
-  });
-}
+    if (data != null && data is Map<String, dynamic>) {
+      // Extract token from data.token
+      token = data['token'] ?? null;
 
-class Report {
-  final String id;
-  final String title;
-  final String description;
-  final String type; // 'sales', 'user', 'product', 'revenue'
-  final DateTime generatedDate;
-  final Map<String, dynamic> data;
+      // Extract user from data.user
+      if (data['user'] != null && data['user'] is Map) {
+        admin = AdminModel.fromJson(data['user'] as Map<String, dynamic>);
+      }
+    }
 
-  Report({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.type,
-    required this.generatedDate,
-    required this.data,
-  });
+    return LoginResponse(
+      success: json['success'] ?? false,
+      token: token,
+      refreshToken: json['refreshToken'] ?? null,
+      admin: admin,
+      message: json['message'] ?? null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'token': token,
+      'refreshToken': refreshToken,
+      'admin': admin?.toJson(),
+      'message': message,
+    };
+  }
 }

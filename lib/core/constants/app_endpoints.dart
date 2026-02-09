@@ -3,8 +3,8 @@ class AppEndpoints {
   AppEndpoints._();
 
   // Base URL - Update this with your actual API base URL
-  static const String baseUrl = 'https://api.woodservice.com/api/v1';
-  
+  static const String baseUrl = 'http://3.27.171.3/api';
+
   // Auth Endpoints
   static const String login = '/auth/login';
   static const String logout = '/auth/logout';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service_admin/data/models/admin_model.dart';
+import 'package:wood_service_admin/data/models/other_model.dart';
 import 'package:wood_service_admin/view/widgets/custom_appbar.dart';
 
 class OrderManagementScreen extends StatefulWidget {

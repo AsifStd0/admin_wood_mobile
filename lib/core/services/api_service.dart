@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:wood_service_admin/core/constants/app_endpoints.dart';
-import 'package:wood_service_admin/core/services/storage_service.dart';
+import 'package:wood_service_admin/core/services/SharedPref.dart';
 
 /// API Service for handling HTTP requests
 class ApiService {
   late Dio _dio;
-  final StorageService _storageService = StorageService.instance;
 
   ApiService() {
     _dio = Dio(
@@ -28,8 +27,8 @@ class ApiService {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           // Add auth token to headers
-          final token = _storageService.getAuthToken();
-          if (token != null) {
+          final token = SharedPrefService.getToken();
+          if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
           return handler.next(options);
@@ -49,7 +48,7 @@ class ApiService {
   }
 
   Future<void> _handleUnauthorized() async {
-    await _storageService.clearAuthTokens();
+    await SharedPrefService.clearAuthData();
     // Navigate to login - This will be handled by GetX routing
   }
 
