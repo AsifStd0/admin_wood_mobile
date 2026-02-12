@@ -7,6 +7,12 @@ import 'package:wood_service_admin/data/models/other_model.dart';
 /// Order wrapper - converts OrderModel to Order for backward compatibility
 extension OrderModelExtension on OrderModel {
   Order toOrder() {
+    // Get product image from order images if available
+    String productImage = '';
+    if (images.isNotEmpty) {
+      productImage = images.first;
+    }
+
     // Convert OrderModel to Order
     return Order(
       id: id,
@@ -19,8 +25,8 @@ extension OrderModelExtension on OrderModel {
           productId: serviceId.id,
           productName: serviceId.title,
           quantity: quantity,
-          price: pricing.finalAmount / quantity, // Calculate per item price
-          image: '', // Not available in API
+          price: quantity > 0 ? pricing.finalAmount / quantity : 0,
+          image: productImage,
         ),
       ],
       totalAmount: pricing.finalAmount,
@@ -38,11 +44,16 @@ extension OrderModelExtension on OrderModel {
       case 'pending':
         return 'pending';
       case 'accepted':
-        return 'confirmed';
+        return 'accepted';
+      case 'in-progress':
+      case 'in_progress':
+        return 'in-progress';
       case 'completed':
-        return 'delivered';
+        return 'completed';
       case 'cancelled':
         return 'cancelled';
+      case 'rejected':
+        return 'rejected';
       default:
         return apiStatus.toLowerCase();
     }

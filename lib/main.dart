@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service_admin/Manage_Announcement/annoucment_provider.dart';
 import 'package:wood_service_admin/app_theme.dart';
 import 'package:wood_service_admin/core/constants/app_strings.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
@@ -8,6 +9,7 @@ import 'package:wood_service_admin/core/routes/app_routes.dart';
 import 'package:wood_service_admin/core/services/SharedPref.dart';
 import 'package:wood_service_admin/core/services/auth_service.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/buyer_management_provider.dart';
+import 'package:wood_service_admin/view/screens/Reviews/reviews_provider.dart';
 import 'package:wood_service_admin/view/screens/dashboard/dashboard_home.dart';
 import 'package:wood_service_admin/view/screens/dashboard/order_management/order_management_provider.dart';
 import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_provider.dart';
@@ -47,6 +49,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BuyerManagementProvider()),
         ChangeNotifierProvider(create: (_) => ProductManagementProvider()),
         ChangeNotifierProvider(create: (_) => OrderManagementProvider()),
+        ChangeNotifierProvider(create: (_) => ReviewsProvider()),
+        ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
         // Add more providers here
       ],
       child: GetMaterialApp(
