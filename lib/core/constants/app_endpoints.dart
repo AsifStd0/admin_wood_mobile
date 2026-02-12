@@ -63,6 +63,21 @@ class AppEndpoints {
       '/admin/stats/services/customize-products';
   static const String announcementStats = '/admin/stats/announcements';
 
+  // Admin Orders Endpoints (New API)
+  static const String adminOrders = '/admin/orders';
+  static const String adminOrderDetail = '/admin/orders/{id}';
+
+  // Admin Reviews Endpoints
+  static const String adminReviews = '/admin/reviews';
+  static const String adminReviewDetail = '/admin/reviews/{id}';
+
+  // Admin Announcements Endpoints
+  static const String adminAnnouncements = '/admin/announcements';
+  static const String adminAnnouncementDetail = '/admin/announcements/{id}';
+  static const String adminAnnouncementStatistics =
+      '/admin/announcements/statistics';
+  static const String adminAnnouncementSend = '/admin/announcements/{id}/send';
+
   // Admin User Management
   static const String adminUsers = '/admin/users';
   static const String adminUserDetail = '/admin/users/{id}';

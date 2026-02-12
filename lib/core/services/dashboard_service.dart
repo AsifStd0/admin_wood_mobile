@@ -3,8 +3,10 @@ import 'dart:developer';
 import 'package:wood_service_admin/core/constants/app_endpoints.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
 import 'package:wood_service_admin/core/services/api_service.dart';
+import 'package:wood_service_admin/data/models/announcement_model.dart';
 import 'package:wood_service_admin/data/models/dashboard_model.dart';
 import 'package:wood_service_admin/data/models/dashboard_model_home.dart';
+import 'package:wood_service_admin/data/models/review_model.dart';
 import 'package:wood_service_admin/data/models/service_model.dart';
 import 'package:wood_service_admin/data/models/user_model.dart';
 
@@ -158,7 +160,65 @@ class DashboardService {
     }
   }
 
-  /// Get Order Stats
+  /// Get Orders (New API)
+  Future<OrderListResponse> getOrders({
+    String? status,
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
+      if (status != null && status != 'total' && status.isNotEmpty) {
+        queryParams['status'] = status;
+      }
+
+      final response = await _apiService.get(
+        AppEndpoints.adminOrders,
+        queryParameters: queryParams,
+      );
+
+      if (response.statusCode == 200) {
+        return OrderListResponse.fromJson(response.data);
+      } else {
+        return OrderListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load orders',
+          orders: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Get orders error: $e");
+      return OrderListResponse(
+        success: false,
+        message: 'Network error',
+        orders: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Order By ID
+  Future<OrderModel?> getOrderById(String orderId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminOrderDetail,
+        'id',
+        orderId,
+      );
+      final response = await _apiService.get(endpoint);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return OrderModel.fromJson(response.data['data']);
+      }
+      return null;
+    } catch (e) {
+      log("Get order by id error: $e");
+      return null;
+    }
+  }
+
+  /// Get Order Stats (Old API - kept for backward compatibility)
   Future<OrderStatsResponse> getOrderStats({
     String status = 'total',
     int page = 1,
@@ -442,6 +502,266 @@ class DashboardService {
       return response.statusCode == 200 && response.data['success'] == true;
     } catch (e) {
       log("Delete service error: $e");
+      return false;
+    }
+  }
+
+  /// Get Reviews
+  Future<ReviewListResponse> getReviews({int page = 1, int limit = 10}) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.adminReviews,
+        queryParameters: {'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return ReviewListResponse.fromJson(response.data);
+      } else {
+        return ReviewListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load reviews',
+          reviews: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Get reviews error: $e");
+      return ReviewListResponse(
+        success: false,
+        message: 'Network error',
+        reviews: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Review By ID
+  Future<ReviewModel?> getReviewById(String reviewId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminReviewDetail,
+        'id',
+        reviewId,
+      );
+      final response = await _apiService.get(endpoint);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return ReviewModel.fromJson(response.data['data']);
+      }
+      return null;
+    } catch (e) {
+      log("Get review by id error: $e");
+      return null;
+    }
+  }
+
+  /// Update Review Approval Status
+  Future<bool> updateReviewApproval(String reviewId, bool isApproved) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminReviewDetail,
+        'id',
+        reviewId,
+      );
+      final response = await _apiService.put(
+        endpoint,
+        data: {'isApproved': isApproved},
+      );
+
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Update review approval error: $e");
+      return false;
+    }
+  }
+
+  /// Get Announcement Statistics
+  Future<AnnouncementStatsResponse> getAnnouncementStatistics() async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.adminAnnouncementStatistics,
+      );
+
+      if (response.statusCode == 200) {
+        return AnnouncementStatsResponse.fromJson(response.data);
+      } else {
+        return AnnouncementStatsResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load statistics',
+          stats: AnnouncementStats(
+            total: 0,
+            draft: 0,
+            sent: 0,
+            totalRecipients: 0,
+            totalDelivered: 0,
+            totalRead: 0,
+            readRate: 0.0,
+          ),
+        );
+      }
+    } catch (e) {
+      log("Get announcement statistics error: $e");
+      return AnnouncementStatsResponse(
+        success: false,
+        message: 'Network error',
+        stats: AnnouncementStats(
+          total: 0,
+          draft: 0,
+          sent: 0,
+          totalRecipients: 0,
+          totalDelivered: 0,
+          totalRead: 0,
+          readRate: 0.0,
+        ),
+      );
+    }
+  }
+
+  /// Get Announcements
+  Future<AnnouncementListResponse> getAnnouncements({
+    String? status,
+    String? type,
+    String? priority,
+    String? search,
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
+      if (status != null && status.isNotEmpty) queryParams['status'] = status;
+      if (type != null && type.isNotEmpty) queryParams['type'] = type;
+      if (priority != null && priority.isNotEmpty) {
+        queryParams['priority'] = priority;
+      }
+      if (search != null && search.isNotEmpty) queryParams['search'] = search;
+
+      final response = await _apiService.get(
+        AppEndpoints.adminAnnouncements,
+        queryParameters: queryParams,
+      );
+
+      if (response.statusCode == 200) {
+        return AnnouncementListResponse.fromJson(response.data);
+      } else {
+        return AnnouncementListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load announcements',
+          announcements: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Get announcements error: $e");
+      return AnnouncementListResponse(
+        success: false,
+        message: 'Network error',
+        announcements: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Announcement By ID
+  Future<AnnouncementModel?> getAnnouncementById(String announcementId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAnnouncementDetail,
+        'id',
+        announcementId,
+      );
+      final response = await _apiService.get(endpoint);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AnnouncementModel.fromJson(
+          response.data['data']['announcement'],
+        );
+      }
+      return null;
+    } catch (e) {
+      log("Get announcement by id error: $e");
+      return null;
+    }
+  }
+
+  /// Create Announcement
+  Future<AnnouncementModel?> createAnnouncement(
+    Map<String, dynamic> announcementData,
+  ) async {
+    try {
+      final response = await _apiService.post(
+        AppEndpoints.adminAnnouncements,
+        data: announcementData,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (response.data['success'] == true) {
+          return AnnouncementModel.fromJson(
+            response.data['data']['announcement'],
+          );
+        }
+      }
+      return null;
+    } catch (e) {
+      log("Create announcement error: $e");
+      return null;
+    }
+  }
+
+  /// Update Announcement
+  Future<AnnouncementModel?> updateAnnouncement(
+    String announcementId,
+    Map<String, dynamic> announcementData,
+  ) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAnnouncementDetail,
+        'id',
+        announcementId,
+      );
+      final response = await _apiService.put(endpoint, data: announcementData);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AnnouncementModel.fromJson(
+          response.data['data']['announcement'],
+        );
+      }
+      return null;
+    } catch (e) {
+      log("Update announcement error: $e");
+      return null;
+    }
+  }
+
+  /// Send Draft Announcement
+  Future<bool> sendAnnouncement(String announcementId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAnnouncementSend,
+        'id',
+        announcementId,
+      );
+      final response = await _apiService.post(endpoint);
+
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Send announcement error: $e");
+      return false;
+    }
+  }
+
+  /// Delete Announcement
+  Future<bool> deleteAnnouncement(String announcementId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAnnouncementDetail,
+        'id',
+        announcementId,
+      );
+      final response = await _apiService.delete(endpoint);
+
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Delete announcement error: $e");
       return false;
     }
   }

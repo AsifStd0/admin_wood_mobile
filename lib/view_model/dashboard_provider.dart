@@ -20,7 +20,6 @@ class DashboardProvider extends ChangeNotifier {
   SellerStatsResponse? _sellerStats;
   OrderStatsResponse? _orderStats;
   ServiceStatsResponse? _readyProductStats;
-  ServiceStatsResponse? _customizeProductStats;
   UserListResponse? _users;
   ServiceListResponse? _services;
 
@@ -34,7 +33,6 @@ class DashboardProvider extends ChangeNotifier {
   SellerStatsResponse? get sellerStats => _sellerStats;
   OrderStatsResponse? get orderStats => _orderStats;
   ServiceStatsResponse? get readyProductStats => _readyProductStats;
-  ServiceStatsResponse? get customizeProductStats => _customizeProductStats;
   UserListResponse? get users => _users;
   ServiceListResponse? get services => _services;
 
@@ -184,38 +182,6 @@ class DashboardProvider extends ChangeNotifier {
       }
     } catch (e) {
       _errorMessage = 'Failed to load ready product statistics';
-      _loadingState = LoadingState.error;
-    } finally {
-      notifyListeners();
-    }
-  }
-
-  /// Load Customize Product Stats
-  Future<void> loadCustomizeProductStats({
-    String status = 'total',
-    int page = 1,
-    int limit = 10,
-  }) async {
-    _loadingState = LoadingState.loading;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final response = await _dashboardService.getCustomizeProductStats(
-        status: status,
-        page: page,
-        limit: limit,
-      );
-
-      if (response.success) {
-        _customizeProductStats = response;
-        _loadingState = LoadingState.success;
-      } else {
-        _errorMessage = response.message;
-        _loadingState = LoadingState.error;
-      }
-    } catch (e) {
-      _errorMessage = 'Failed to load customize product statistics';
       _loadingState = LoadingState.error;
     } finally {
       notifyListeners();

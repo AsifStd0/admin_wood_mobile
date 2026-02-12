@@ -1,8 +1,15 @@
 // create_announcement_screen.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:wood_service_admin/Manage_Announcement/annoucment_provider.dart';
+import 'package:wood_service_admin/core/locator/service_locator.dart';
+import 'package:wood_service_admin/core/services/dashboard_service.dart';
+import 'package:wood_service_admin/data/models/announcement_model.dart';
 
 class CreateAnnouncementScreen extends StatefulWidget {
-  const CreateAnnouncementScreen({super.key});
+  final String? announcementId; // For editing
+
+  const CreateAnnouncementScreen({super.key, this.announcementId});
 
   @override
   State<CreateAnnouncementScreen> createState() =>
@@ -22,6 +29,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
   DateTime? _scheduleDate;
   TimeOfDay? _scheduleTime;
   String _priority = 'Normal';
+  bool _isLoading = false;
 
   final List<String> _announcementTypes = [
     'General',
@@ -48,6 +56,48 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
   final List<String> _priorities = ['Low', 'Normal', 'High', 'Critical'];
 
   @override
+  void initState() {
+    super.initState();
+    // Load announcement data if editing
+    if (widget.announcementId != null) {
+      _loadAnnouncementData();
+    }
+  }
+
+  Future<void> _loadAnnouncementData() async {
+    final dashboardService = locator<DashboardService>();
+
+    try {
+      final announcement = await dashboardService.getAnnouncementById(
+        widget.announcementId!,
+      );
+
+      if (announcement != null && mounted) {
+        setState(() {
+          _titleController.text = announcement.title;
+          _messageController.text = announcement.message;
+          _announcementType = announcement.type;
+          _priority = announcement.priority;
+          _selectedRecipients = announcement.recipients;
+          _sendEmail = announcement.sendEmail;
+          _sendPush = announcement.sendPush;
+          _scheduleForLater = announcement.status == 'draft';
+        });
+      }
+    } catch (e) {
+      // Announcement not found, handle error
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load announcement: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -60,11 +110,6 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
             icon: const Icon(Icons.preview),
             onPressed: _previewAnnouncement,
             tooltip: 'Preview',
-          ),
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _saveAsDraft,
-            tooltip: 'Save Draft',
           ),
         ],
       ),
@@ -449,9 +494,24 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: ElevatedButton.icon(
-            onPressed: _sendAnnouncement,
-            icon: const Icon(Icons.send),
-            label: Text(_scheduleForLater ? 'Schedule' : 'Send Now'),
+            onPressed: _isLoading ? null : _sendAnnouncement,
+            icon: _isLoading
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : const Icon(Icons.send),
+            label: Text(
+              widget.announcementId != null
+                  ? 'Update'
+                  : _scheduleForLater
+                  ? 'Save Draft'
+                  : 'Send Now',
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.purple,
               foregroundColor: Colors.white,
@@ -504,15 +564,6 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
         _scheduleTime = picked;
       });
     }
-  }
-
-  void _saveAsDraft() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Announcement saved as draft'),
-        backgroundColor: Colors.purple,
-      ),
-    );
   }
 
   void _previewAnnouncement() {
@@ -598,35 +649,77 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
     );
   }
 
-  void _sendAnnouncement() {
-    if (_formKey.currentState!.validate()) {
-      final announcementData = {
-        'title': _titleController.text,
-        'type': _announcementType,
-        'message': _messageController.text,
-        'recipients': _selectedRecipients,
-        'sendEmail': _sendEmail,
-        'sendPush': _sendPush,
-        'priority': _priority,
-        'scheduled': _scheduleForLater,
-        'scheduleDate': _scheduleDate,
-        'scheduleTime': _scheduleTime,
-      };
+  Future<void> _sendAnnouncement() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      print('Announcement created: $announcementData');
+    setState(() => _isLoading = true);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _scheduleForLater
-                ? 'Announcement scheduled successfully!'
-                : 'Announcement sent successfully!',
+    final provider = context.read<AnnouncementProvider>();
+
+    final announcementData = {
+      'title': _titleController.text,
+      'type': _announcementType,
+      'message': _messageController.text,
+      'recipients': _selectedRecipients,
+      'sendEmail': _sendEmail,
+      'sendPush': _sendPush,
+      'priority': _priority,
+      'status': _scheduleForLater ? 'draft' : 'sent',
+    };
+
+    try {
+      AnnouncementModel? result;
+      if (widget.announcementId != null) {
+        // Update existing announcement
+        result = await provider.updateAnnouncement(
+          widget.announcementId!,
+          announcementData,
+        );
+      } else {
+        // Create new announcement
+        result = await provider.createAnnouncement(announcementData);
+      }
+
+      if (mounted) {
+        setState(() => _isLoading = false);
+
+        if (result != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                widget.announcementId != null
+                    ? 'Announcement updated successfully!'
+                    : _scheduleForLater
+                    ? 'Announcement saved as draft!'
+                    : 'Announcement sent successfully!',
+              ),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context, true);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                widget.announcementId != null
+                    ? 'Failed to update announcement'
+                    : 'Failed to create announcement',
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
           ),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      Navigator.pop(context);
+        );
+      }
     }
   }
 
