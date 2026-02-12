@@ -50,8 +50,26 @@ class AppEndpoints {
   static const String retryPayment = '/payments/{id}/retry';
 
   // Dashboard Endpoints
-  static const String dashboardStats = '/dashboard/stats';
+  static const String dashboardStats = '/admin/stats';
   static const String dashboardAnalytics = '/dashboard/analytics';
+
+  // Admin Stats Endpoints
+  static const String buyerStats = '/admin/stats/buyers';
+  static const String sellerStats = '/admin/stats/sellers';
+  static const String orderStats = '/admin/stats/orders';
+  static const String readyProductStats =
+      '/admin/stats/services/ready-products';
+  static const String customizeProductStats =
+      '/admin/stats/services/customize-products';
+  static const String announcementStats = '/admin/stats/announcements';
+
+  // Admin User Management
+  static const String adminUsers = '/admin/users';
+  static const String adminUserDetail = '/admin/users/{id}';
+
+  // Admin Services
+  static const String adminServices = '/admin/services';
+  static const String adminServiceDetail = '/admin/services/{id}';
 
   // Notification Endpoints
   static const String notifications = '/notifications';

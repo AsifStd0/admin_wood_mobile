@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service_admin/admin_new/dashboard_home.dart';
 import 'package:wood_service_admin/app_theme.dart';
 import 'package:wood_service_admin/core/constants/app_strings.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
 import 'package:wood_service_admin/core/routes/app_routes.dart';
 import 'package:wood_service_admin/core/services/SharedPref.dart';
 import 'package:wood_service_admin/core/services/auth_service.dart';
+import 'package:wood_service_admin/view/screens/Buyer_management/buyer_management_provider.dart';
+import 'package:wood_service_admin/view/screens/dashboard/dashboard_home.dart';
+import 'package:wood_service_admin/view/screens/dashboard/order_management/order_management_provider.dart';
+import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_provider.dart';
+import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_management_provider.dart';
 import 'package:wood_service_admin/view/screens/login/login_provider.dart';
 import 'package:wood_service_admin/view/screens/login/login_screen.dart';
+import 'package:wood_service_admin/view_model/dashboard_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +42,11 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LoginProvider()),
+        ChangeNotifierProvider(create: (_) => DashboardProvider()),
+        ChangeNotifierProvider(create: (_) => SellerManagementProvider()),
+        ChangeNotifierProvider(create: (_) => BuyerManagementProvider()),
+        ChangeNotifierProvider(create: (_) => ProductManagementProvider()),
+        ChangeNotifierProvider(create: (_) => OrderManagementProvider()),
         // Add more providers here
       ],
       child: GetMaterialApp(
@@ -48,14 +58,7 @@ class MyApp extends StatelessWidget {
           GetPage(name: AppRoutes.login, page: () => const AdminLoginScreen()),
           GetPage(
             name: AppRoutes.dashboard,
-            page: () => DashboardHomeScreen(
-              stats: {
-                'totalRevenue': 1283.95,
-                'totalOrders': 41.23,
-                'pendingOrders': 9.4,
-              },
-              username: 'Admin',
-            ),
+            page: () => const DashboardHomeScreen(),
           ),
           // Add more routes as needed
         ],

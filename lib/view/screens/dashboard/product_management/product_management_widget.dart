@@ -1,6 +1,5 @@
 // Enhanced Bottom Sheet for Product Details
 import 'package:flutter/material.dart';
-import 'package:wood_service_admin/data/models/admin_model.dart';
 import 'package:wood_service_admin/data/models/product_model.dart';
 
 class ProductDetailBottomSheet extends StatelessWidget {
@@ -154,7 +153,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: 10),
+              SizedBox(height: 5),
 
               // Details Grid
               GridView.count(
@@ -242,7 +241,6 @@ class ProductDetailBottomSheet extends StatelessWidget {
 
   Widget _buildDetailItem(String label, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5),
       decoration: BoxDecoration(
         color: Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
@@ -252,7 +250,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 16, color: Colors.grey[600]),
-          SizedBox(width: 8),
+          SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

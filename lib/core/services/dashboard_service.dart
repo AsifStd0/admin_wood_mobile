@@ -1,0 +1,448 @@
+import 'dart:developer';
+
+import 'package:wood_service_admin/core/constants/app_endpoints.dart';
+import 'package:wood_service_admin/core/locator/service_locator.dart';
+import 'package:wood_service_admin/core/services/api_service.dart';
+import 'package:wood_service_admin/data/models/dashboard_model.dart';
+import 'package:wood_service_admin/data/models/dashboard_model_home.dart';
+import 'package:wood_service_admin/data/models/service_model.dart';
+import 'package:wood_service_admin/data/models/user_model.dart';
+
+/// Dashboard Service for API calls
+class DashboardService {
+  final ApiService _apiService = locator<ApiService>();
+
+  /// Get Dashboard Statistics
+  Future<DashboardResponse> getDashboardStats() async {
+    try {
+      final response = await _apiService.get(AppEndpoints.dashboardStats);
+
+      if (response.statusCode == 200) {
+        return DashboardResponse.fromJson(response.data);
+      } else {
+        return DashboardResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load dashboard stats',
+          stats: DashboardStatsModel(
+            users: UserStats(
+              total: 0,
+              buyers: 0,
+              sellers: 0,
+              admins: 0,
+              active: 0,
+            ),
+            services: ServiceStats(
+              total: 0,
+              active: 0,
+              readyProducts: 0,
+              customizeProducts: 0,
+              inactive: 0,
+            ),
+            orders: OrderStats(
+              total: 0,
+              pending: 0,
+              active: 0,
+              inProgress: 0,
+              completed: 0,
+              cancelled: 0,
+            ),
+            reviews: ReviewStats(total: 0, approved: 0, pending: 0),
+            revenue: RevenueStats(total: 0, currency: 'USD'),
+            recentActivity: RecentActivity(orders: [], users: []),
+          ),
+        );
+      }
+    } catch (e) {
+      log("Dashboard stats error: $e");
+      return DashboardResponse(
+        success: false,
+        message: 'Network error. Please check your connection',
+        stats: DashboardStatsModel(
+          users: UserStats(
+            total: 0,
+            buyers: 0,
+            sellers: 0,
+            admins: 0,
+            active: 0,
+          ),
+          services: ServiceStats(
+            total: 0,
+            active: 0,
+            readyProducts: 0,
+            customizeProducts: 0,
+            inactive: 0,
+          ),
+          orders: OrderStats(
+            total: 0,
+            pending: 0,
+            active: 0,
+            inProgress: 0,
+            completed: 0,
+            cancelled: 0,
+          ),
+          reviews: ReviewStats(total: 0, approved: 0, pending: 0),
+          revenue: RevenueStats(total: 0, currency: 'USD'),
+          recentActivity: RecentActivity(orders: [], users: []),
+        ),
+      );
+    }
+  }
+
+  /// Get Buyer Stats
+  Future<BuyerStatsResponse> getBuyerStats({
+    String status = 'total',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.buyerStats,
+        queryParameters: {'status': status, 'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return BuyerStatsResponse.fromJson(response.data);
+      } else {
+        return BuyerStatsResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load buyer stats',
+          counts: BuyerCounts(total: 0, active: 0, inactive: 0),
+          buyers: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Buyer stats error: $e");
+      return BuyerStatsResponse(
+        success: false,
+        message: 'Network error',
+        counts: BuyerCounts(total: 0, active: 0, inactive: 0),
+        buyers: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Seller Stats
+  Future<SellerStatsResponse> getSellerStats({
+    String status = 'total',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.sellerStats,
+        queryParameters: {'status': status, 'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return SellerStatsResponse.fromJson(response.data);
+      } else {
+        return SellerStatsResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load seller stats',
+          counts: SellerCounts(total: 0, verified: 0, unverified: 0),
+          sellers: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Seller stats error: $e");
+      return SellerStatsResponse(
+        success: false,
+        message: 'Network error',
+        counts: SellerCounts(total: 0, verified: 0, unverified: 0),
+        sellers: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Order Stats
+  Future<OrderStatsResponse> getOrderStats({
+    String status = 'total',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.orderStats,
+        queryParameters: {'status': status, 'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return OrderStatsResponse.fromJson(response.data);
+      } else {
+        return OrderStatsResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load order stats',
+          counts: OrderCounts(
+            total: 0,
+            pending: 0,
+            accepted: 0,
+            completed: 0,
+            cancelled: 0,
+          ),
+          orders: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Order stats error: $e");
+      return OrderStatsResponse(
+        success: false,
+        message: 'Network error',
+        counts: OrderCounts(
+          total: 0,
+          pending: 0,
+          accepted: 0,
+          completed: 0,
+          cancelled: 0,
+        ),
+        orders: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Ready Product Stats
+  Future<ServiceStatsResponse> getReadyProductStats({
+    String status = 'total',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.readyProductStats,
+        queryParameters: {'status': status, 'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return ServiceStatsResponse.fromJson(response.data);
+      } else {
+        return ServiceStatsResponse(
+          success: false,
+          message:
+              response.data['message'] ?? 'Failed to load ready product stats',
+          counts: ServiceCounts(total: 0, active: 0, inactive: 0),
+          services: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Ready product stats error: $e");
+      return ServiceStatsResponse(
+        success: false,
+        message: 'Network error',
+        counts: ServiceCounts(total: 0, active: 0, inactive: 0),
+        services: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get Customize Product Stats
+  Future<ServiceStatsResponse> getCustomizeProductStats({
+    String status = 'total',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _apiService.get(
+        AppEndpoints.customizeProductStats,
+        queryParameters: {'status': status, 'page': page, 'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        return ServiceStatsResponse.fromJson(response.data);
+      } else {
+        return ServiceStatsResponse(
+          success: false,
+          message:
+              response.data['message'] ??
+              'Failed to load customize product stats',
+          counts: ServiceCounts(total: 0, active: 0, inactive: 0),
+          services: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Customize product stats error: $e");
+      return ServiceStatsResponse(
+        success: false,
+        message: 'Network error',
+        counts: ServiceCounts(total: 0, active: 0, inactive: 0),
+        services: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get All Users
+  Future<UserListResponse> getUsers({
+    int page = 1,
+    int limit = 10,
+    String? role,
+    String? status,
+    String? search,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
+      if (role != null) queryParams['role'] = role;
+      if (status != null) queryParams['status'] = status;
+      if (search != null && search.isNotEmpty) queryParams['search'] = search;
+
+      final response = await _apiService.get(
+        AppEndpoints.adminUsers,
+        queryParameters: queryParams,
+      );
+
+      if (response.statusCode == 200) {
+        return UserListResponse.fromJson(response.data);
+      } else {
+        return UserListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load users',
+          users: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Get users error: $e");
+      return UserListResponse(
+        success: false,
+        message: 'Network error',
+        users: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Get User By ID
+  Future<UserModel?> getUserById(String userId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminUserDetail,
+        'id',
+        userId,
+      );
+      final response = await _apiService.get(endpoint);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final userData = response.data['data']?['user'];
+        if (userData != null) {
+          return UserModel.fromJson(userData);
+        }
+      }
+      return null;
+    } catch (e) {
+      log("Get user by ID error: $e");
+      return null;
+    }
+  }
+
+  /// Update User
+  Future<bool> updateUser(String userId, Map<String, dynamic> data) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminUserDetail,
+        'id',
+        userId,
+      );
+      final response = await _apiService.put(endpoint, data: data);
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Update user error: $e");
+      return false;
+    }
+  }
+
+  /// Delete User
+  Future<bool> deleteUser(String userId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminUserDetail,
+        'id',
+        userId,
+      );
+      final response = await _apiService.delete(endpoint);
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Delete user error: $e");
+      return false;
+    }
+  }
+
+  /// Get All Services
+  Future<ServiceListResponse> getServices({
+    int page = 1,
+    int limit = 10,
+    String? category,
+    String? status,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
+      if (category != null) queryParams['category'] = category;
+      if (status != null) queryParams['status'] = status;
+
+      final response = await _apiService.get(
+        AppEndpoints.adminServices,
+        queryParameters: queryParams,
+      );
+
+      if (response.statusCode == 200) {
+        return ServiceListResponse.fromJson(response.data);
+      } else {
+        return ServiceListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load services',
+          services: [],
+          pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+        );
+      }
+    } catch (e) {
+      log("Get services error: $e");
+      return ServiceListResponse(
+        success: false,
+        message: 'Network error',
+        services: [],
+        pagination: PaginationInfo(page: 1, limit: 10, total: 0, pages: 1),
+      );
+    }
+  }
+
+  /// Update Service
+  Future<bool> updateService(
+    String serviceId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminServiceDetail,
+        'id',
+        serviceId,
+      );
+      final response = await _apiService.put(endpoint, data: data);
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Update service error: $e");
+      return false;
+    }
+  }
+
+  /// Delete Service
+  Future<bool> deleteService(String serviceId) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminServiceDetail,
+        'id',
+        serviceId,
+      );
+      final response = await _apiService.delete(endpoint);
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Delete service error: $e");
+      return false;
+    }
+  }
+}

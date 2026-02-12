@@ -1,38 +1,56 @@
-// Add to your models file
-class Seller {
-  final String id;
-  final String name;
-  final String email;
-  final String phone;
-  final String businessName;
-  final String businessAddress;
-  final String taxId;
-  final List<String> documents; // URLs to verification documents
-  final String status; // 'pending', 'approved', 'rejected', 'suspended'
-  final DateTime registrationDate;
-  final int warningCount;
-  final double rating;
-  final int totalOrders;
-  final double totalRevenue;
+// Seller Model - Using UserModel from data/models/user_model.dart
+// This file provides a compatibility layer for the existing UI
 
-  Seller({
-    required this.id,
-    required this.name,
-    required this.email,
-    required this.phone,
-    required this.businessName,
-    required this.businessAddress,
-    required this.taxId,
-    required this.documents,
-    required this.status,
-    required this.registrationDate,
-    this.warningCount = 0,
-    this.rating = 0.0,
-    this.totalOrders = 0,
-    this.totalRevenue = 0.0,
-  });
+import 'package:wood_service_admin/data/models/user_model.dart';
+
+/// Seller class - wraps UserModel for backward compatibility
+class Seller {
+  final UserModel userModel;
+
+  Seller(this.userModel);
+
+  // Getters that map to UserModel properties
+  String get id => userModel.id;
+  String get name => userModel.name;
+  String get email => userModel.email;
+  String get phone => userModel.phone;
+  String get businessName => userModel.businessName ?? '';
+  String get businessAddress => userModel.businessAddress ?? '';
+  String get businessDescription => userModel.businessDescription ?? '';
+  String get shopName => userModel.shopName ?? '';
+  String get taxId => userModel.iban ?? '';
+  String? get shopLogo => userModel.shopLogo;
+  String? get shopBanner => userModel.shopBanner;
+  String? get profileImage => userModel.profileImage;
+
+  List<String> get documents {
+    final docs = <String>[];
+    if (userModel.businessLicense != null) docs.add(userModel.businessLicense!);
+    if (userModel.taxCertificate != null) docs.add(userModel.taxCertificate!);
+    if (userModel.identityProof != null) docs.add(userModel.identityProof!);
+    return docs;
+  }
+
+  // Status based on API: verified or unverified
+  String get status {
+    if (userModel.isVerified) return 'verified';
+    return 'unverified';
+  }
+
+  bool get isVerified => userModel.isVerified;
+  bool get isActive => userModel.isActive;
+
+  DateTime get registrationDate => userModel.createdAt;
+  int get warningCount => 0; // Not available in API
+  double get rating => 0.0; // Not available in API
+  int get totalOrders => 0; // Not available in API
+  double get totalRevenue => 0.0; // Not available in API
+
+  // Factory constructor from UserModel
+  factory Seller.fromUserModel(UserModel user) => Seller(user);
 }
 
+/// Warning class - placeholder for future implementation
 class Warning {
   final String id;
   final String sellerId;

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:wood_service_admin/data/models/other_model.dart';
+import 'package:wood_service_admin/view/screens/dashboard/order_management/order_management_model.dart';
+import 'package:wood_service_admin/view/screens/dashboard/order_management/order_management_provider.dart';
 import 'package:wood_service_admin/view/widgets/custom_appbar.dart';
 
 class OrderManagementScreen extends StatefulWidget {
@@ -8,139 +11,28 @@ class OrderManagementScreen extends StatefulWidget {
 }
 
 class _OrderManagementScreenState extends State<OrderManagementScreen> {
-  List<Order> orders = [
-    Order(
-      id: 'ORD-001',
-      buyerId: '1',
-      buyerName: 'John Smith',
-      sellerId: '2',
-      sellerName: 'Sarah Johnson',
-      items: [
-        OrderItem(
-          productId: '1',
-          productName: 'Teak Wood Planks',
-          quantity: 10,
-          price: 120.0,
-          image:
-              'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400',
-        ),
-        OrderItem(
-          productId: '2',
-          productName: 'Oak Wood Sheets',
-          quantity: 5,
-          price: 85.0,
-          image:
-              'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=400',
-        ),
-      ],
-      totalAmount: 1200.0,
-      status: 'delivered',
-      paymentStatus: 'paid',
-      orderDate: DateTime(2024, 3, 10),
-      deliveryDate: DateTime(2024, 3, 15),
-      shippingAddress: '123 Main St, New York, NY 10001',
-    ),
-    Order(
-      id: 'ORD-002',
-      buyerId: '3',
-      buyerName: 'Mike Wilson',
-      sellerId: '4',
-      sellerName: 'Emma Davis',
-      items: [
-        OrderItem(
-          productId: '2',
-          productName: 'Oak Wood Sheets',
-          quantity: 5,
-          price: 85.0,
-          image:
-              'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=400',
-        ),
-      ],
-      totalAmount: 425.0,
-      status: 'shipped',
-      paymentStatus: 'paid',
-      orderDate: DateTime(2024, 3, 12),
-      deliveryDate: null,
-      shippingAddress: '456 Oak Ave, Los Angeles, CA 90210',
-    ),
-    Order(
-      id: 'ORD-003',
-      buyerId: '5',
-      buyerName: 'Robert Brown',
-      sellerId: '6',
-      sellerName: 'Lisa Anderson',
-      items: [
-        OrderItem(
-          productId: '3',
-          productName: 'Pine Wood Beams',
-          quantity: 8,
-          price: 65.0,
-          image:
-              'https://images.unsplash.com/photo-1572981779307-38f8b0456222?w=400',
-        ),
-      ],
-      totalAmount: 520.0,
-      status: 'confirmed',
-      paymentStatus: 'paid',
-      orderDate: DateTime(2024, 3, 14),
-      deliveryDate: null,
-      shippingAddress: '789 Pine Rd, Chicago, IL 60601',
-    ),
-    Order(
-      id: 'ORD-004',
-      buyerId: '7',
-      buyerName: 'David Miller',
-      sellerId: '8',
-      sellerName: 'Jennifer Taylor',
-      items: [
-        OrderItem(
-          productId: '4',
-          productName: 'Mahogany Blocks',
-          quantity: 3,
-          price: 150.0,
-          image:
-              'https://images.unsplash.com/photo-1596541223130-5d0c0b0b5c1a?w=400',
-        ),
-      ],
-      totalAmount: 450.0,
-      status: 'pending',
-      paymentStatus: 'pending',
-      orderDate: DateTime(2024, 3, 15),
-      deliveryDate: null,
-      shippingAddress: '321 Cedar Ln, Houston, TX 77001',
-    ),
-    Order(
-      id: 'ORD-005',
-      buyerId: '9',
-      buyerName: 'Christopher Lee',
-      sellerId: '10',
-      sellerName: 'Amanda White',
-      items: [
-        OrderItem(
-          productId: '5',
-          productName: 'Cedar Panels',
-          quantity: 12,
-          price: 95.0,
-          image:
-              'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400',
-        ),
-      ],
-      totalAmount: 1140.0,
-      status: 'cancelled',
-      paymentStatus: 'refunded',
-      orderDate: DateTime(2024, 3, 8),
-      deliveryDate: null,
-      shippingAddress: '654 Maple St, Phoenix, AZ 85001',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    // Load orders on init
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<OrderManagementProvider>().loadOrderStats();
+    });
+  }
+
+  // Convert OrderModel list to Order list
+  List<Order> getOrders(OrderManagementProvider provider) {
+    return provider.orders.map((orderModel) => orderModel.toOrder()).toList();
+  }
+
+  List<Order> orders = [];
 
   String filter = 'All';
   String searchQuery = '';
-  bool _isLoading = false;
   String _sortBy = 'date';
 
-  List<Order> get filteredOrders {
-    var filtered = orders;
+  List<Order> getFilteredOrders(OrderManagementProvider provider) {
+    var filtered = getOrders(provider);
 
     // Apply search filter
     if (searchQuery.isNotEmpty) {
@@ -163,11 +55,14 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
           .toList();
     }
 
-    // Apply status filter
+    // Apply status filter (map UI filter to API status)
     if (filter != 'All') {
-      filtered = filtered
-          .where((order) => order.status == filter.toLowerCase())
-          .toList();
+      final apiStatus = _mapFilterToApiStatus(filter);
+      if (apiStatus != null) {
+        filtered = filtered
+            .where((order) => order.status == filter.toLowerCase())
+            .toList();
+      }
     }
 
     // Apply sorting
@@ -185,15 +80,35 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     return filtered;
   }
 
+  // Map UI filter to API status
+  String? _mapFilterToApiStatus(String filter) {
+    switch (filter.toLowerCase()) {
+      case 'pending':
+        return 'pending';
+      case 'confirmed':
+        return 'accepted';
+      case 'shipped':
+        return null; // Not in API
+      case 'delivered':
+        return 'completed';
+      case 'cancelled':
+        return 'cancelled';
+      default:
+        return null;
+    }
+  }
+
   Color _getStatusColor(String status) {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case 'pending':
         return Colors.orange;
       case 'confirmed':
+      case 'accepted':
         return Colors.blue;
       case 'shipped':
         return Colors.purple;
       case 'delivered':
+      case 'completed':
         return Colors.green;
       case 'cancelled':
         return Colors.red;
@@ -203,14 +118,16 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
   }
 
   IconData _getStatusIcon(String status) {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case 'pending':
         return Icons.pending_actions;
       case 'confirmed':
+      case 'accepted':
         return Icons.thumb_up;
       case 'shipped':
         return Icons.local_shipping;
       case 'delivered':
+      case 'completed':
         return Icons.check_circle;
       case 'cancelled':
         return Icons.cancel;
@@ -234,45 +151,23 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     }
   }
 
-  void _updateOrderStatus(Order order, String newStatus) async {
-    setState(() => _isLoading = true);
-
-    // Simulate API call
-    await Future.delayed(Duration(milliseconds: 500));
-
-    setState(() {
-      orders = orders.map((o) {
-        if (o.id == order.id) {
-          return Order(
-            id: o.id,
-            buyerId: o.buyerId,
-            buyerName: o.buyerName,
-            sellerId: o.sellerId,
-            sellerName: o.sellerName,
-            items: o.items,
-            totalAmount: o.totalAmount,
-            status: newStatus,
-            paymentStatus: o.paymentStatus,
-            orderDate: o.orderDate,
-            deliveryDate: newStatus == 'delivered'
-                ? DateTime.now()
-                : o.deliveryDate,
-            shippingAddress: o.shippingAddress,
-          );
-        }
-        return o;
-      }).toList();
-      _isLoading = false;
-    });
-
+  void _updateOrderStatus(
+    Order order,
+    String newStatus,
+    OrderManagementProvider provider,
+  ) async {
+    // TODO: Implement API call to update order status
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Order ${order.id} status updated to ${newStatus}'),
+        content: Text(
+          'Order ${order.id} status updated to $newStatus - API integration pending',
+        ),
         backgroundColor: _getStatusColor(newStatus),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
+    provider.refresh();
   }
 
   @override
@@ -281,62 +176,98 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
       appBar: CustomAppBar(title: 'Order Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
-        child: _isLoading
-            ? _buildLoadingScreen()
-            : SingleChildScrollView(
+        child: Consumer<OrderManagementProvider>(
+          builder: (context, provider, child) {
+            // Show loading on initial load
+            if (provider.isLoading && provider.orders.isEmpty) {
+              return _buildLoadingScreen();
+            }
+
+            // Show error if no data
+            if (provider.errorMessage != null && provider.orders.isEmpty) {
+              return _buildErrorScreen(provider);
+            }
+
+            return RefreshIndicator(
+              onRefresh: () => provider.refresh(),
+              child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Statistics Grid
-                    _buildStatisticsGrid(),
+                    _buildStatisticsGrid(provider),
                     const SizedBox(height: 24),
 
                     // Search and Filters
-                    _buildSearchAndFilters(),
+                    _buildSearchAndFilters(provider),
                     const SizedBox(height: 20),
 
                     // Orders List Header
-                    _buildListHeader(),
+                    _buildListHeader(provider),
                     const SizedBox(height: 16),
 
                     // Orders List
-                    _buildOrdersList(),
+                    _buildOrdersList(provider),
+
+                    // Pagination
+                    if (provider.pagination != null &&
+                        provider.pagination!.pages > 1)
+                      _buildPagination(provider),
                   ],
                 ),
               ),
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildLoadingScreen() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text('Loading orders...'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorScreen(OrderManagementProvider provider) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-          ),
-          SizedBox(height: 16),
+          Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
+          const SizedBox(height: 16),
           Text(
-            'Updating order...',
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
+            provider.errorMessage ?? 'Error loading orders',
+            style: const TextStyle(fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => provider.refresh(),
+            child: const Text('Retry'),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatisticsGrid() {
-    final totalOrders = orders.length;
-    final pendingOrders = orders.where((o) => o.status == 'pending').length;
-    final deliveredOrders = orders.where((o) => o.status == 'delivered').length;
-    final totalRevenue = orders
+  Widget _buildStatisticsGrid(OrderManagementProvider provider) {
+    final counts = provider.counts;
+    final totalOrders = counts?.total ?? 0;
+    final pendingOrders = counts?.pending ?? 0;
+    final completedOrders = counts?.completed ?? 0;
+
+    final orderList = getOrders(provider);
+    final totalRevenue = orderList
         .where((o) => o.paymentStatus == 'paid')
         .fold(0.0, (sum, order) => sum + order.totalAmount);
     final avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
@@ -354,21 +285,21 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
           totalOrders.toString(),
           Icons.shopping_cart_outlined,
           Colors.blue,
-          '+12% from last month',
+          'All orders',
         ),
         _buildAdvancedStatCard(
           'Pending',
           pendingOrders.toString(),
           Icons.pending_actions_outlined,
           Colors.orange,
-          '${(pendingOrders / totalOrders * 100).toStringAsFixed(0)}% of total',
+          '${totalOrders > 0 ? (pendingOrders / totalOrders * 100).toStringAsFixed(0) : 0}% of total',
         ),
         _buildAdvancedStatCard(
-          'Delivered',
-          deliveredOrders.toString(),
+          'Completed',
+          completedOrders.toString(),
           Icons.check_circle_outline,
           Colors.green,
-          '${(deliveredOrders / totalOrders * 100).toStringAsFixed(0)}% of total',
+          '${totalOrders > 0 ? (completedOrders / totalOrders * 100).toStringAsFixed(0) : 0}% of total',
         ),
         _buildAdvancedStatCard(
           'Revenue',
@@ -449,7 +380,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(OrderManagementProvider provider) {
     return Column(
       children: [
         // Search Bar
@@ -504,24 +435,29 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
                 child: Row(
                   children:
                       [
-                            'All',
-                            'Pending',
-                            'Confirmed',
-                            'Shipped',
-                            'Delivered',
-                            'Cancelled',
+                            {'label': 'All', 'status': 'total'},
+                            {'label': 'Pending', 'status': 'pending'},
+                            {'label': 'Accepted', 'status': 'accepted'},
+                            {'label': 'Completed', 'status': 'completed'},
+                            {'label': 'Cancelled', 'status': 'cancelled'},
                           ]
                           .map(
-                            (type) => Container(
+                            (item) => Container(
                               margin: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
-                                label: Text(type),
-                                selected: filter == type,
-                                onSelected: (selected) =>
-                                    setState(() => filter = type),
+                                label: Text(item['label']!),
+                                selected:
+                                    provider.currentStatus == item['status'],
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    provider.filterByStatus(item['status']!);
+                                    setState(() => filter = item['label']!);
+                                  }
+                                },
                                 selectedColor: Colors.blue,
                                 labelStyle: TextStyle(
-                                  color: filter == type
+                                  color:
+                                      provider.currentStatus == item['status']
                                       ? Colors.white
                                       : Colors.grey[700],
                                   fontSize: 12,
@@ -561,11 +497,11 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     );
   }
 
-  Widget _buildListHeader() {
+  Widget _buildListHeader(OrderManagementProvider provider) {
     return Row(
       children: [
         Text(
-          'Orders (${filteredOrders.length})',
+          'Orders (${getFilteredOrders(provider).length})',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -592,8 +528,8 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     }
   }
 
-  Widget _buildOrdersList() {
-    final displayOrders = filteredOrders;
+  Widget _buildOrdersList(OrderManagementProvider provider) {
+    final displayOrders = getFilteredOrders(provider);
 
     return displayOrders.isEmpty
         ? _buildEmptyState()
@@ -603,9 +539,37 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
             itemCount: displayOrders.length,
             itemBuilder: (context, index) {
               final order = displayOrders[index];
-              return _buildAdvancedOrderCard(order);
+              return _buildAdvancedOrderCard(order, provider);
             },
           );
+  }
+
+  Widget _buildPagination(OrderManagementProvider provider) {
+    final pagination = provider.pagination!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            onPressed: provider.currentPage > 1
+                ? () => provider.loadPreviousPage()
+                : null,
+          ),
+          Text(
+            'Page ${pagination.page} of ${pagination.pages}',
+            style: const TextStyle(fontSize: 14),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            onPressed: provider.currentPage < pagination.pages
+                ? () => provider.loadNextPage()
+                : null,
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildEmptyState() {
@@ -649,7 +613,10 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     );
   }
 
-  Widget _buildAdvancedOrderCard(Order order) {
+  Widget _buildAdvancedOrderCard(
+    Order order,
+    OrderManagementProvider provider,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -667,7 +634,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => _showOrderDetails(order),
+          onTap: () => _showOrderDetails(order, provider),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -846,7 +813,7 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
                       Icons.visibility_outlined,
                       'View',
                       Colors.blue,
-                      () => _showOrderDetails(order),
+                      () => _showOrderDetails(order, provider),
                     ),
                     // _buildActionButton(
                     //   Icons.local_shipping_outlined,
@@ -901,11 +868,17 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
                       height: 30,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(6),
-                        image: DecorationImage(
-                          image: NetworkImage(item.image),
-                          fit: BoxFit.cover,
-                        ),
+                        color: Colors.grey[200],
+                        image: item.image.isNotEmpty
+                            ? DecorationImage(
+                                image: NetworkImage(item.image),
+                                fit: BoxFit.cover,
+                              )
+                            : null,
                       ),
+                      child: item.image.isEmpty
+                          ? Icon(Icons.image, size: 20, color: Colors.grey[400])
+                          : null,
                     ),
                     SizedBox(width: 8),
                     Expanded(
@@ -977,41 +950,15 @@ class _OrderManagementScreenState extends State<OrderManagementScreen> {
     );
   }
 
-  void _showOrderDetails(Order order) {
+  void _showOrderDetails(Order order, OrderManagementProvider provider) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => OrderDetailBottomSheet(
         order: order,
-        onStatusUpdate: (newStatus) => _updateOrderStatus(order, newStatus),
-      ),
-    );
-  }
-
-  void _showStatusUpdateDialog(Order order) {
-    showDialog(
-      context: context,
-      builder: (context) => StatusUpdateDialog(
-        order: order,
-        onUpdate: (newStatus) => _updateOrderStatus(order, newStatus),
-      ),
-    );
-  }
-
-  void _trackOrder(Order order) {
-    // Implement order tracking
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Track Order ${order.id}'),
-        content: Text('Order tracking functionality would go here.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
-          ),
-        ],
+        onStatusUpdate: (newStatus) =>
+            _updateOrderStatus(order, newStatus, provider),
       ),
     );
   }
@@ -1312,11 +1259,17 @@ class OrderDetailBottomSheet extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              image: DecorationImage(
-                image: NetworkImage(item.image),
-                fit: BoxFit.cover,
-              ),
+              color: Colors.grey[200],
+              image: item.image.isNotEmpty
+                  ? DecorationImage(
+                      image: NetworkImage(item.image),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             ),
+            child: item.image.isEmpty
+                ? Icon(Icons.image, size: 20, color: Colors.grey[400])
+                : null,
           ),
           SizedBox(width: 12),
           Expanded(

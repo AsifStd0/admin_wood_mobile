@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service_admin/data/models/admin_model.dart';
+import 'package:provider/provider.dart';
 import 'package:wood_service_admin/data/models/product_model.dart';
-import 'package:wood_service_admin/view/screens/product_management/product_management_widget.dart';
+import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_model.dart';
+import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_provider.dart';
+import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_widget.dart';
 import 'package:wood_service_admin/view/widgets/custom_appbar.dart';
 
 class ProductManagementScreen extends StatefulWidget {
@@ -11,121 +13,28 @@ class ProductManagementScreen extends StatefulWidget {
 }
 
 class _ProductManagementScreenState extends State<ProductManagementScreen> {
-  List<Product> products = [
-    Product(
-      id: '1',
-      name: 'Teak Wood Planks',
-      description:
-          'Premium grade A teak wood planks, perfect for furniture making and outdoor projects. Resistant to water and insects.',
-      price: 120.0,
-      category: 'Wood',
-      sellerId: '2',
-      sellerName: 'Sarah Johnson',
-      images: [
-        'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400',
-      ],
-      isActive: true,
-      isApproved: true,
-      isFeatured: true,
-      isBlocked: false,
-      stock: 50,
-      createdAt: DateTime(2024, 1, 15),
-      rating: 4.8,
-      reviewCount: 23,
-    ),
-    Product(
-      id: '2',
-      name: 'Oak Wood Sheets',
-      description:
-          'High-quality oak wood sheets for construction and interior design projects. Durable and beautiful grain.',
-      price: 85.0,
-      category: 'Wood',
-      sellerId: '4',
-      sellerName: 'Emma Davis',
-      images: [
-        'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=400',
-      ],
-      isActive: true,
-      isApproved: false, // Pending approval
-      isFeatured: false,
-      isBlocked: false,
-      stock: 30,
-      createdAt: DateTime(2024, 2, 10),
-      rating: 4.6,
-      reviewCount: 15,
-    ),
-    Product(
-      id: '3',
-      name: 'Pine Wood Beams',
-      description:
-          'Strong pine wood beams for structural support and construction. Lightweight yet sturdy.',
-      price: 65.0,
-      category: 'Wood',
-      sellerId: '6',
-      sellerName: 'Lisa Anderson',
-      images: [
-        'https://images.unsplash.com/photo-1572981779307-38f8b0456222?w=400',
-      ],
-      isActive: false,
-      isApproved: true,
-      isFeatured: false,
-      isBlocked: true, // Blocked product
-      stock: 0,
-      createdAt: DateTime(2024, 1, 25),
-      rating: 4.4,
-      reviewCount: 8,
-    ),
-    Product(
-      id: '4',
-      name: 'Mahogany Blocks',
-      description:
-          'Luxurious mahogany wood blocks for high-end furniture and decorative items.',
-      price: 150.0,
-      category: 'Wood',
-      sellerId: '8',
-      sellerName: 'Jennifer Taylor',
-      images: [
-        'https://images.unsplash.com/photo-1596541223130-5d0c0b0b5c1a?w=400',
-      ],
-      isActive: true,
-      isApproved: true,
-      isFeatured: true,
-      isBlocked: false,
-      stock: 20,
-      createdAt: DateTime(2024, 3, 1),
-      rating: 4.9,
-      reviewCount: 12,
-    ),
-    Product(
-      id: '5',
-      name: 'Cedar Panels',
-      description:
-          'Aromatic cedar panels perfect for closet lining and outdoor furniture. Natural insect repellent.',
-      price: 95.0,
-      category: 'Wood',
-      sellerId: '10',
-      sellerName: 'Amanda White',
-      images: [
-        'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400',
-      ],
-      isActive: true,
-      isApproved: false, // Pending approval
-      isFeatured: false,
-      isBlocked: false,
-      stock: 15,
-      createdAt: DateTime(2024, 2, 28),
-      rating: 4.7,
-      reviewCount: 18,
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    // Load products on init
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProductManagementProvider>().loadReadyProductStats();
+    });
+  }
+
+  // Convert ServiceModel list to Product list
+  List<Product> getProducts(ProductManagementProvider provider) {
+    return provider.products.map((service) => service.toProduct()).toList();
+  }
+
+  List<Product> products = [];
 
   String filter = 'All';
   String searchQuery = '';
-  bool _isLoading = false;
   String _sortBy = 'name';
 
-  List<Product> get filteredProducts {
-    var filtered = products;
+  List<Product> getFilteredProducts(ProductManagementProvider provider) {
+    var filtered = getProducts(provider);
 
     // Apply search filter
     if (searchQuery.isNotEmpty) {
@@ -167,8 +76,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           .toList();
     } else if (filter == 'Blocked') {
       filtered = filtered.where((product) => product.isBlocked).toList();
-    } else if (filter == 'Featured') {
-      filtered = filtered.where((product) => product.isFeatured).toList();
     }
 
     // Apply sorting
@@ -191,135 +98,79 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
   // Approve/Reject Product
-  void _approveProduct(Product product) async {
-    setState(() => _isLoading = true);
-    await Future.delayed(Duration(milliseconds: 500));
-
-    setState(() {
-      products = products.map((p) {
-        if (p.id == product.id) {
-          return p.copyWith(isApproved: true, isActive: true);
-        }
-        return p;
-      }).toList();
-      _isLoading = false;
-    });
-
+  void _approveProduct(
+    Product product,
+    ProductManagementProvider provider,
+  ) async {
+    // TODO: Implement API call to approve product
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product.name} approved successfully'),
+        content: Text('${product.name} approved - API integration pending'),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
+    provider.refresh();
   }
 
-  void _rejectProduct(Product product) async {
-    setState(() => _isLoading = true);
-    await Future.delayed(Duration(milliseconds: 500));
-
-    setState(() {
-      products = products.map((p) {
-        if (p.id == product.id) {
-          return p.copyWith(isApproved: false, isActive: false);
-        }
-        return p;
-      }).toList();
-      _isLoading = false;
-    });
-
+  void _rejectProduct(
+    Product product,
+    ProductManagementProvider provider,
+  ) async {
+    // TODO: Implement API call to reject product
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product.name} rejected'),
+        content: Text('${product.name} rejected - API integration pending'),
         backgroundColor: Colors.orange,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
+    provider.refresh();
   }
 
   // Block/Unblock Product
-  void _toggleBlockProduct(Product product) async {
-    setState(() => _isLoading = true);
-    await Future.delayed(Duration(milliseconds: 500));
-
-    setState(() {
-      products = products.map((p) {
-        if (p.id == product.id) {
-          return p.copyWith(isBlocked: !p.isBlocked, isActive: p.isBlocked);
-        }
-        return p;
-      }).toList();
-      _isLoading = false;
-    });
-
+  void _toggleBlockProduct(
+    Product product,
+    ProductManagementProvider provider,
+  ) async {
+    // TODO: Implement API call to block/unblock product
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${product.name} ${product.isBlocked ? 'unblocked' : 'blocked'}',
+          '${product.name} ${product.isBlocked ? 'unblocked' : 'blocked'} - API integration pending',
         ),
         backgroundColor: product.isBlocked ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
-  }
-
-  // Feature/Unfeature Product
-  void _toggleFeatureProduct(Product product) async {
-    setState(() => _isLoading = true);
-    await Future.delayed(Duration(milliseconds: 500));
-
-    setState(() {
-      products = products.map((p) {
-        if (p.id == product.id) {
-          return p.copyWith(isFeatured: !p.isFeatured);
-        }
-        return p;
-      }).toList();
-      _isLoading = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${product.name} ${product.isFeatured ? 'unfeatured' : 'featured'}',
-        ),
-        backgroundColor: product.isFeatured ? Colors.grey : Colors.purple,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
+    provider.refresh();
   }
 
   // Edit Product
-  void _editProduct(Product product) {
+  void _editProduct(Product product, ProductManagementProvider provider) {
     showDialog(
       context: context,
       builder: (context) => ProductEditDialog(
         product: product,
-        onSave: (updatedProduct) => _updateProduct(updatedProduct),
-      ),
-    );
-  }
-
-  void _updateProduct(Product updatedProduct) {
-    setState(() {
-      products = products.map((p) {
-        if (p.id == updatedProduct.id) {
-          return updatedProduct;
-        }
-        return p;
-      }).toList();
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${updatedProduct.name} updated successfully'),
-        backgroundColor: Colors.blue,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        onSave: (updatedProduct) {
+          // TODO: Implement API call to update product
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '${updatedProduct.name} updated - API integration pending',
+              ),
+              backgroundColor: Colors.blue,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+          provider.refresh();
+        },
       ),
     );
   }
@@ -330,67 +181,99 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       appBar: CustomAppBar(title: 'Product Management', showBackButton: true),
       backgroundColor: Colors.grey[50],
       body: SafeArea(
-        child: _isLoading
-            ? _buildLoadingScreen()
-            : SingleChildScrollView(
+        child: Consumer<ProductManagementProvider>(
+          builder: (context, provider, child) {
+            // Show loading on initial load
+            if (provider.isLoading && provider.products.isEmpty) {
+              return _buildLoadingScreen();
+            }
+
+            // Show error if no data
+            if (provider.errorMessage != null && provider.products.isEmpty) {
+              return _buildErrorScreen(provider);
+            }
+
+            return RefreshIndicator(
+              onRefresh: () => provider.refresh(),
+              child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Statistics Cards Grid
-                    _buildStatisticsGrid(),
+                    _buildStatisticsGrid(provider),
                     const SizedBox(height: 24),
 
                     // Search and Filters Row
-                    _buildSearchAndFilters(),
+                    _buildSearchAndFilters(provider),
                     const SizedBox(height: 20),
 
                     // Products List Header
-                    _buildListHeader(),
+                    _buildListHeader(provider),
                     const SizedBox(height: 16),
 
                     // Products List
-                    _buildProductsList(),
+                    _buildProductsList(provider),
+
+                    // Pagination
+                    if (provider.pagination != null &&
+                        provider.pagination!.pages > 1)
+                      _buildPagination(provider),
                   ],
                 ),
               ),
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildLoadingScreen() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text('Loading products...'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorScreen(ProductManagementProvider provider) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-          ),
-          SizedBox(height: 16),
+          Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
+          const SizedBox(height: 16),
           Text(
-            'Updating product...',
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
+            provider.errorMessage ?? 'Error loading products',
+            style: const TextStyle(fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => provider.refresh(),
+            child: const Text('Retry'),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatisticsGrid() {
-    final totalProducts = products.length;
-    final activeProducts = products
-        .where((p) => p.isActive && !p.isBlocked)
+  Widget _buildStatisticsGrid(ProductManagementProvider provider) {
+    final counts = provider.counts;
+    final totalProducts = counts?.total ?? 0;
+    final activeProducts = counts?.active ?? 0;
+    final inactiveProducts = counts?.inactive ?? 0;
+    final productList = getProducts(provider);
+    final lowStockProducts = productList
+        .where((p) => p.stock > 0 && p.stock <= 10)
         .length;
-    final pendingProducts = products
-        .where((p) => !p.isApproved && !p.isBlocked)
-        .length;
-    final blockedProducts = products.where((p) => p.isBlocked).length;
-    final featuredProducts = products.where((p) => p.isFeatured).length;
 
     return GridView.count(
       shrinkWrap: true,
@@ -405,29 +288,29 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           totalProducts.toString(),
           Icons.inventory_2_outlined,
           Colors.blue,
-          'All products',
+          'All ready products',
         ),
         _buildAdvancedStatCard(
           'Active',
           activeProducts.toString(),
           Icons.check_circle_outline,
           Colors.green,
-          'Approved & active',
+          'Active products',
         ),
         _buildAdvancedStatCard(
-          'Pending',
-          pendingProducts.toString(),
-          Icons.pending_outlined,
+          'Inactive',
+          inactiveProducts.toString(),
+          Icons.pause_circle_outline,
           Colors.orange,
-          'Awaiting approval',
+          'Inactive products',
         ),
-        // _buildAdvancedStatCard(
-        //   'Featured',
-        //   featuredProducts.toString(),
-        //   Icons.star_outline,
-        //   Colors.purple,
-        //   'Featured products',
-        // ),
+        _buildAdvancedStatCard(
+          'Low Stock',
+          lowStockProducts.toString(),
+          Icons.warning_amber,
+          Colors.red,
+          'Needs restocking',
+        ),
       ],
     );
   }
@@ -501,7 +384,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(ProductManagementProvider provider) {
     return Column(
       children: [
         // Search Bar
@@ -555,25 +438,27 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 child: Row(
                   children:
                       [
-                            'All',
-                            'Active',
-                            'Pending',
-                            // 'Featured',
-                            'Blocked',
-                            'Out of Stock',
-                            'Low Stock',
+                            {'label': 'All', 'status': 'total'},
+                            {'label': 'Active', 'status': 'active'},
+                            {'label': 'Inactive', 'status': 'inactive'},
                           ]
                           .map(
-                            (type) => Container(
+                            (item) => Container(
                               margin: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
-                                label: Text(type),
-                                selected: filter == type,
-                                onSelected: (selected) =>
-                                    setState(() => filter = type),
+                                label: Text(item['label']!),
+                                selected:
+                                    provider.currentStatus == item['status'],
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    provider.filterByStatus(item['status']!);
+                                    setState(() => filter = item['label']!);
+                                  }
+                                },
                                 selectedColor: Colors.blue,
                                 labelStyle: TextStyle(
-                                  color: filter == type
+                                  color:
+                                      provider.currentStatus == item['status']
                                       ? Colors.white
                                       : Colors.grey[700],
                                   fontSize: 12,
@@ -615,11 +500,11 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     );
   }
 
-  Widget _buildListHeader() {
+  Widget _buildListHeader(ProductManagementProvider provider) {
     return Row(
       children: [
         Text(
-          'Products (${filteredProducts.length})',
+          'Products (${getFilteredProducts(provider).length})',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -650,8 +535,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     }
   }
 
-  Widget _buildProductsList() {
-    final displayProducts = filteredProducts;
+  Widget _buildProductsList(ProductManagementProvider provider) {
+    final displayProducts = getFilteredProducts(provider);
 
     return displayProducts.isEmpty
         ? _buildEmptyState()
@@ -661,9 +546,37 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
             itemCount: displayProducts.length,
             itemBuilder: (context, index) {
               final product = displayProducts[index];
-              return _buildAdvancedProductCard(product);
+              return _buildAdvancedProductCard(product, provider);
             },
           );
+  }
+
+  Widget _buildPagination(ProductManagementProvider provider) {
+    final pagination = provider.pagination!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            onPressed: provider.currentPage > 1
+                ? () => provider.loadPreviousPage()
+                : null,
+          ),
+          Text(
+            'Page ${pagination.page} of ${pagination.pages}',
+            style: const TextStyle(fontSize: 14),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            onPressed: provider.currentPage < pagination.pages
+                ? () => provider.loadNextPage()
+                : null,
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildEmptyState() {
@@ -707,7 +620,10 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     );
   }
 
-  Widget _buildAdvancedProductCard(Product product) {
+  Widget _buildAdvancedProductCard(
+    Product product,
+    ProductManagementProvider provider,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -725,7 +641,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => _showProductDetails(product),
+          onTap: () => _showProductDetails(product, provider),
           child: Padding(
             padding: const EdgeInsets.all(10),
             child: Column(
@@ -742,11 +658,21 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                           height: 80,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            image: DecorationImage(
-                              image: NetworkImage(product.images.first),
-                              fit: BoxFit.cover,
-                            ),
+                            color: Colors.grey[200],
+                            image: product.images.isNotEmpty
+                                ? DecorationImage(
+                                    image: NetworkImage(product.images.first),
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
                           ),
+                          child: product.images.isEmpty
+                              ? Icon(
+                                  Icons.image,
+                                  size: 40,
+                                  color: Colors.grey[400],
+                                )
+                              : null,
                         ),
 
                         // if (product.isFeatured)
@@ -877,7 +803,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 // Footer Actions
                 Container(height: 1, color: Colors.grey[100]),
                 SizedBox(height: 12),
-                _buildActionButtons(product),
+                _buildActionButtons(product, provider),
               ],
             ),
           ),
@@ -978,7 +904,10 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     );
   }
 
-  Widget _buildActionButtons(Product product) {
+  Widget _buildActionButtons(
+    Product product,
+    ProductManagementProvider provider,
+  ) {
     return Row(
       children: [
         // View Button
@@ -986,7 +915,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           Icons.visibility_outlined,
           'View',
           Colors.blue,
-          () => _showProductDetails(product),
+          () => _showProductDetails(product, provider),
         ),
 
         // Approve/Reject Buttons (for pending products)
@@ -995,13 +924,13 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
             Icons.check_circle_outline,
             'Approve',
             Colors.green,
-            () => _approveProduct(product),
+            () => _approveProduct(product, provider),
           ),
           _buildActionButton(
             Icons.cancel_outlined,
             'Reject',
             Colors.orange,
-            () => _rejectProduct(product),
+            () => _rejectProduct(product, provider),
           ),
         ],
 
@@ -1010,23 +939,15 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           product.isBlocked ? Icons.lock_open_outlined : Icons.block_outlined,
           product.isBlocked ? 'Unblock' : 'Block',
           product.isBlocked ? Colors.green : Colors.red,
-          () => _toggleBlockProduct(product),
+          () => _toggleBlockProduct(product, provider),
         ),
-
-        // // Feature/Unfeature Button
-        // _buildActionButton(
-        //   product.isFeatured ? Icons.star_outline : Icons.star_border_outlined,
-        //   product.isFeatured ? 'Unfeature' : 'Feature',
-        //   product.isFeatured ? Colors.grey : Colors.purple,
-        //   () => _toggleFeatureProduct(product),
-        // ),
 
         // Edit Button
         _buildActionButton(
           Icons.edit_outlined,
           'Edit',
           Colors.blueGrey,
-          () => _editProduct(product),
+          () => _editProduct(product, provider),
         ),
       ],
     );
@@ -1058,43 +979,43 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     );
   }
 
-  void _showProductDetails(Product product) {
+  void _showProductDetails(
+    Product product,
+    ProductManagementProvider provider,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => ProductDetailBottomSheet(
         product: product,
-        onStatusToggle: () => _toggleProductStatus(product),
-        onStockUpdate: (newStock) => _updateStock(product, newStock),
+        onStatusToggle: () => _toggleProductStatus(product, provider),
+        onStockUpdate: (newStock) => _updateStock(product, newStock, provider),
       ),
     );
   }
 
   // Keep existing methods for compatibility
-  void _toggleProductStatus(Product product) {
-    _toggleBlockProduct(product);
+  void _toggleProductStatus(
+    Product product,
+    ProductManagementProvider provider,
+  ) {
+    _toggleBlockProduct(product, provider);
   }
 
-  void _updateStock(Product product, int newStock) {
-    setState(() {
-      products = products.map((p) {
-        if (p.id == product.id) {
-          return p.copyWith(stock: newStock);
-        }
-        return p;
-      }).toList();
-    });
-  }
-
-  void _showStockDialog(Product product) {
-    showDialog(
-      context: context,
-      builder: (context) => StockUpdateDialog(
-        product: product,
-        onUpdate: (newStock) => _updateStock(product, newStock),
+  void _updateStock(
+    Product product,
+    int newStock,
+    ProductManagementProvider provider,
+  ) {
+    // TODO: Implement API call to update stock
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Stock updated - API integration pending'),
+        backgroundColor: Colors.blue,
       ),
     );
+    provider.refresh();
   }
 }
 
