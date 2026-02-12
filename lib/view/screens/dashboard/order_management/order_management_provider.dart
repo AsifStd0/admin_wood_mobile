@@ -15,8 +15,8 @@ class OrderManagementProvider extends ChangeNotifier {
   String? _errorMessage;
 
   // Order Data
-  OrderStatsResponse? _orderStats;
-  String _currentStatus = 'total';
+  OrderListResponse? _orderList;
+  String? _currentStatus; // null means 'all' (no filter)
   int _currentPage = 1;
   final int _limit = 10;
 
@@ -25,32 +25,45 @@ class OrderManagementProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _loadingState == LoadingState.loading;
 
-  OrderStatsResponse? get orderStats => _orderStats;
-  List<OrderModel> get orders => _orderStats?.orders ?? [];
-  OrderCounts? get counts => _orderStats?.counts;
-  PaginationInfo? get pagination => _orderStats?.pagination;
-  String get currentStatus => _currentStatus;
+  OrderListResponse? get orderList => _orderList;
+  List<OrderModel> get orders => _orderList?.orders ?? [];
+  PaginationInfo? get pagination => _orderList?.pagination;
+  String get currentStatus => _currentStatus ?? 'total';
   int get currentPage => _currentPage;
 
-  /// Load Order Stats
-  Future<void> loadOrderStats({String? status, int? page}) async {
+  /// Calculate counts from orders list
+  OrderCounts get counts {
+    final allOrders = orders;
+    return OrderCounts(
+      total: allOrders.length,
+      pending: allOrders.where((o) => o.status == 'pending').length,
+      accepted: allOrders.where((o) => o.status == 'accepted').length,
+      completed: allOrders.where((o) => o.status == 'completed').length,
+      cancelled: allOrders.where((o) => o.status == 'cancelled').length,
+    );
+  }
+
+  /// Load Orders (New API)
+  Future<void> loadOrders({String? status, int? page}) async {
     _loadingState = LoadingState.loading;
     _errorMessage = null;
 
-    if (status != null) _currentStatus = status;
+    if (status != null) {
+      _currentStatus = status == 'total' ? null : status;
+    }
     if (page != null) _currentPage = page;
 
     notifyListeners();
 
     try {
-      final response = await _dashboardService.getOrderStats(
+      final response = await _dashboardService.getOrders(
         status: _currentStatus,
         page: _currentPage,
         limit: _limit,
       );
 
       if (response.success) {
-        _orderStats = response;
+        _orderList = response;
         _loadingState = LoadingState.success;
       } else {
         _errorMessage = response.message;
@@ -64,28 +77,34 @@ class OrderManagementProvider extends ChangeNotifier {
     }
   }
 
+  /// Load Order Stats (Old method - kept for backward compatibility)
+  @Deprecated('Use loadOrders instead')
+  Future<void> loadOrderStats({String? status, int? page}) async {
+    await loadOrders(status: status, page: page);
+  }
+
   /// Load next page
   Future<void> loadNextPage() async {
     if (pagination != null && _currentPage < pagination!.pages) {
-      await loadOrderStats(page: _currentPage + 1);
+      await loadOrders(page: _currentPage + 1);
     }
   }
 
   /// Load previous page
   Future<void> loadPreviousPage() async {
     if (_currentPage > 1) {
-      await loadOrderStats(page: _currentPage - 1);
+      await loadOrders(page: _currentPage - 1);
     }
   }
 
   /// Filter by status
   Future<void> filterByStatus(String status) async {
-    await loadOrderStats(status: status, page: 1);
+    await loadOrders(status: status, page: 1);
   }
 
   /// Refresh orders
   Future<void> refresh() async {
-    await loadOrderStats();
+    await loadOrders();
   }
 
   /// Clear error

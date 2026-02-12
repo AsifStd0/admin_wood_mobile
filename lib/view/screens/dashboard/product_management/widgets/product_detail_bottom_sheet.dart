@@ -1,6 +1,6 @@
-// Enhanced Bottom Sheet for Product Details
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/data/models/product_model.dart';
+import 'package:wood_service_admin/view/screens/dashboard/product_management/widgets/product_utils.dart';
 
 class ProductDetailBottomSheet extends StatelessWidget {
   final Product product;
@@ -8,11 +8,11 @@ class ProductDetailBottomSheet extends StatelessWidget {
   final Function(int) onStockUpdate;
 
   const ProductDetailBottomSheet({
-    Key? key,
+    super.key,
     required this.product,
     required this.onStatusToggle,
     required this.onStockUpdate,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,18 +54,29 @@ class ProductDetailBottomSheet extends StatelessWidget {
               ),
 
               // Product Image
-              Container(
-                width: double.infinity,
-                height: 200,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  image: DecorationImage(
-                    image: NetworkImage(product.images.first),
-                    fit: BoxFit.cover,
+              if (product.images.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    image: DecorationImage(
+                      image: NetworkImage(product.images.first),
+                      fit: BoxFit.cover,
+                    ),
                   ),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.grey[200],
+                  ),
+                  child: Icon(Icons.image, size: 64, color: Colors.grey[400]),
                 ),
-              ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
 
               // Product Name and Status
               Row(
@@ -101,7 +112,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
 
               // Category and Rating
               Row(
@@ -124,27 +135,27 @@ class ProductDetailBottomSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Icon(Icons.star, size: 16, color: Colors.amber),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text(
                     '${product.rating}',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  // Text(
-                  //   ' (${product.reviewCount} reviews)',
-                  //   style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                  // ),
+                  Text(
+                    ' (${product.reviewCount} reviews)',
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
                 ],
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
 
               // Description
               Text(
                 'Description',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
                 product.description,
                 style: TextStyle(
@@ -153,7 +164,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: 5),
+              const SizedBox(height: 5),
 
               // Details Grid
               GridView.count(
@@ -177,12 +188,12 @@ class ProductDetailBottomSheet extends StatelessWidget {
                   _buildDetailItem('Seller', product.sellerName, Icons.person),
                   _buildDetailItem(
                     'Added',
-                    _formatDate(product.createdAt),
+                    ProductUtils.formatDate(product.createdAt),
                     Icons.calendar_today,
                   ),
                 ],
               ),
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
 
               // Action Buttons
               Row(
@@ -200,15 +211,13 @@ class ProductDetailBottomSheet extends StatelessWidget {
                             ? Colors.orange
                             : Colors.green,
                         side: BorderSide(
-                          color: product.isActive
-                              ? Colors.orange
-                              : Colors.green,
+                          color: product.isActive ? Colors.orange : Colors.green,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () => _showStockUpdateDialog(context),
@@ -223,7 +232,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Align(
                 alignment: Alignment.topRight,
                 child: TextButton(
@@ -250,7 +259,7 @@ class ProductDetailBottomSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 16, color: Colors.grey[600]),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,10 +287,6 @@ class ProductDetailBottomSheet extends StatelessWidget {
           StockUpdateDialog(product: product, onUpdate: onStockUpdate),
     );
   }
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
 }
 
 // Stock Update Dialog
@@ -290,13 +295,13 @@ class StockUpdateDialog extends StatefulWidget {
   final Function(int) onUpdate;
 
   const StockUpdateDialog({
-    Key? key,
+    super.key,
     required this.product,
     required this.onUpdate,
-  }) : super(key: key);
+  });
 
   @override
-  _StockUpdateDialogState createState() => _StockUpdateDialogState();
+  State<StockUpdateDialog> createState() => _StockUpdateDialogState();
 }
 
 class _StockUpdateDialogState extends State<StockUpdateDialog> {
@@ -318,7 +323,7 @@ class _StockUpdateDialogState extends State<StockUpdateDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Current stock: ${widget.product.stock}'),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextField(
             controller: _stockController,
             keyboardType: TextInputType.number,

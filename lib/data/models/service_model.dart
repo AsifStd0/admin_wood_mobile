@@ -342,3 +342,30 @@ class OrderCounts {
     );
   }
 }
+
+/// Order List Response (New API - without counts)
+class OrderListResponse {
+  final bool success;
+  final String message;
+  final List<OrderModel> orders;
+  final PaginationInfo pagination;
+
+  OrderListResponse({
+    required this.success,
+    required this.message,
+    required this.orders,
+    required this.pagination,
+  });
+
+  factory OrderListResponse.fromJson(Map<String, dynamic> json) {
+    return OrderListResponse(
+      success: json['success'] ?? false,
+      message: json['message'] ?? '',
+      orders: (json['data']?['orders'] as List<dynamic>?)
+              ?.map((e) => OrderModel.fromJson(e))
+              .toList() ??
+          [],
+      pagination: PaginationInfo.fromJson(json['data']?['pagination'] ?? {}),
+    );
+  }
+}

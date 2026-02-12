@@ -7,10 +7,7 @@ import 'package:wood_service_admin/view/screens/dashboard/seller_management/sell
 class StatsOverviewSection extends StatelessWidget {
   final Map<String, dynamic> stats;
 
-  const StatsOverviewSection({
-    super.key,
-    required this.stats,
-  });
+  const StatsOverviewSection({super.key, required this.stats});
 
   @override
   Widget build(BuildContext context) {
