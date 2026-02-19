@@ -6,10 +6,7 @@ import 'package:wood_service_admin/view_model/dashboard_provider.dart';
 class RecentActivitySection extends StatelessWidget {
   final DashboardProvider provider;
 
-  const RecentActivitySection({
-    super.key,
-    required this.provider,
-  });
+  const RecentActivitySection({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +17,7 @@ class RecentActivitySection extends StatelessWidget {
     }
 
     final recentOrders = recentActivity.orders.take(3).toList();
-    final recentUsers = recentActivity.users.take(5).toList();
+    final recentUsers = recentActivity.users.take(3).toList();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -32,7 +29,6 @@ class RecentActivitySection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.history_rounded, color: Colors.blue, size: 20),
                   const SizedBox(width: 8),
                   const Text(
                     'Recent Activity',
@@ -43,15 +39,6 @@ class RecentActivitySection extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-              TextButton(
-                onPressed: () {
-                  // Navigate to full activity page if needed
-                },
-                child: const Text(
-                  'View All',
-                  style: TextStyle(fontSize: 14, color: Colors.blue),
-                ),
               ),
             ],
           ),
@@ -168,10 +155,7 @@ class RecentActivitySection extends StatelessWidget {
 class RecentOrderItem extends StatelessWidget {
   final OrderModel order;
 
-  const RecentOrderItem({
-    super.key,
-    required this.order,
-  });
+  const RecentOrderItem({super.key, required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +255,9 @@ class RecentOrderItem extends StatelessWidget {
                     Icon(Icons.access_time, size: 11, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      DashboardUtils.formatRelativeTime(order.timeline.orderedAt),
+                      DashboardUtils.formatRelativeTime(
+                        order.timeline.orderedAt,
+                      ),
                       style: TextStyle(fontSize: 10, color: Colors.grey[600]),
                     ),
                   ],
@@ -288,10 +274,7 @@ class RecentOrderItem extends StatelessWidget {
 class RecentUserItem extends StatelessWidget {
   final RecentUserModel user;
 
-  const RecentUserItem({
-    super.key,
-    required this.user,
-  });
+  const RecentUserItem({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {

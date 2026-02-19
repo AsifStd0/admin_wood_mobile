@@ -199,37 +199,47 @@ class ProductDetailBottomSheet extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: ElevatedButton.icon(
                       onPressed: onStatusToggle,
                       icon: Icon(
-                        product.isActive ? Icons.pause : Icons.play_arrow,
-                        size: 16,
+                        product.isActive
+                            ? Icons.pause_circle
+                            : Icons.play_circle,
+                        size: 20,
                       ),
-                      label: Text(product.isActive ? 'DEACTIVATE' : 'ACTIVATE'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: product.isActive
+                      label: Text(
+                        product.isActive ? 'DEACTIVATE' : 'ACTIVATE',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: product.isActive
                             ? Colors.orange
                             : Colors.green,
-                        side: BorderSide(
-                          color: product.isActive ? Colors.orange : Colors.green,
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => _showStockUpdateDialog(context),
-                      icon: Icon(Icons.inventory_2, size: 16),
-                      label: Text('UPDATE STOCK'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 2,
                       ),
                     ),
                   ),
+                  // const SizedBox(width: 12),
+                  // Expanded(
+                  //   child: ElevatedButton.icon(
+                  //     onPressed: () => _showStockUpdateDialog(context),
+                  //     icon: Icon(Icons.inventory_2, size: 16),
+                  //     label: Text('UPDATE STOCK'),
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: Colors.blue,
+                  //       foregroundColor: Colors.white,
+                  //       padding: const EdgeInsets.symmetric(vertical: 12),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               const SizedBox(height: 8),

@@ -231,8 +231,11 @@ class _AnnouncementManagementScreenState
           }
         },
         icon: const Icon(Icons.add),
-        label: const Text('New Announcement'),
-        backgroundColor: Colors.purple,
+        label: const Text(
+          'New Announcement',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.blue,
       ),
       body: SafeArea(
         child: Consumer<AnnouncementProvider>(

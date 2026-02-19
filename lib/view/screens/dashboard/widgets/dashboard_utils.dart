@@ -81,14 +81,14 @@ class DashboardUtils {
   }
 
   /// Get greeting based on time of day
-  static String getGreeting(String adminName) {
-    final hour = DateTime.now().hour;
-    if (hour < 12) {
-      return 'Good Morning, $adminName';
-    } else if (hour < 17) {
-      return 'Good Afternoon, $adminName';
-    } else {
-      return 'Good Evening, $adminName';
-    }
-  }
+  // static String getGreeting(String adminName) {
+  //   final hour = DateTime.now().hour;
+  //   if (hour < 12) {
+  //     return 'Good Morning, $adminName';
+  //   } else if (hour < 17) {
+  //     return 'Good Afternoon, $adminName';
+  //   } else {
+  //     return 'Good Evening, $adminName';
+  //   }
+  // }
 }

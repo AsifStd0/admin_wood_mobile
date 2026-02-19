@@ -104,7 +104,7 @@ class _AdCard extends StatelessWidget {
             ),
             child: Icon(icon, color: color, size: 17),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Text(
             count,
             style: TextStyle(
@@ -129,8 +129,8 @@ class _AdCard extends StatelessWidget {
               color: status.contains('+')
                   ? Colors.green.withOpacity(0.1)
                   : status.contains('Need')
-                      ? Colors.orange.withOpacity(0.1)
-                      : Colors.blue.withOpacity(0.1),
+                  ? Colors.orange.withOpacity(0.1)
+                  : Colors.blue.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -140,8 +140,8 @@ class _AdCard extends StatelessWidget {
                 color: status.contains('+')
                     ? Colors.green
                     : status.contains('Need')
-                        ? Colors.orange
-                        : Colors.blue,
+                    ? Colors.orange
+                    : Colors.blue,
                 fontWeight: FontWeight.w500,
               ),
             ),

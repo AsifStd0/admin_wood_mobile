@@ -78,11 +78,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
 
               // _buildCommissionSettings(),
               // const SizedBox(height: 24),
-              _buildSecuritySettings(),
-              const SizedBox(height: 24),
+              // _buildSecuritySettings(),
+              // const SizedBox(height: 24),
 
-              _buildThemeSettings(),
-              const SizedBox(height: 32),
+              // _buildThemeSettings(),
+              // const SizedBox(height: 32),
 
               // Action Buttons
               _buildActionButtons(),
@@ -118,6 +118,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             _platformDescription,
             (value) => setState(() => _platformDescription = value),
           ),
+        ),
+        _buildSettingItem(
+          icon: Icons.lock,
+          title: 'Change Password',
+          value: 'Last changed 30 days ago',
+          onTap: () => _showPasswordDialog(),
         ),
         _buildSettingItem(
           icon: Icons.email,
@@ -201,74 +207,74 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   //   );
   // }
 
-  Widget _buildSecuritySettings() {
-    return _buildSettingsSection(
-      title: 'Security Settings',
-      icon: Icons.security,
-      children: [
-        // _buildSwitchSetting(
-        //   icon: Icons.two_wheeler,
-        //   title: 'Two-Factor Authentication',
-        //   subtitle: 'Require 2FA for all admin logins',
-        //   value: _twoFactorAuth,
-        //   onChanged: (value) => setState(() => _twoFactorAuth = value),
-        // ),
-        _buildSwitchSetting(
-          icon: Icons.email,
-          title: 'Email Notifications',
-          subtitle: 'Receive security alerts via email',
-          value: _emailNotifications,
-          onChanged: (value) => setState(() => _emailNotifications = value),
-        ),
-        // _buildSwitchSetting(
-        //   icon: Icons.sms,
-        //   title: 'SMS Alerts',
-        //   subtitle: 'Critical alerts via SMS',
-        //   value: _smsAlerts,
-        //   onChanged: (value) => setState(() => _smsAlerts = value),
-        // ),
-        // _buildSettingItem(
-        //   icon: Icons.admin_panel_settings,
-        //   title: 'Admin Permissions',
-        //   value: 'Manage access levels',
-        //   onTap: _showAdminPermissionsDialog,
-        // ),
-        _buildSettingItem(
-          icon: Icons.lock,
-          title: 'Change Password',
-          value: 'Last changed 30 days ago',
-          onTap: () => _showPasswordDialog(),
-        ),
-      ],
-    );
-  }
+  // Widget _buildSecuritySettings() {
+  //   return _buildSettingsSection(
+  //     title: 'Security Settings',
+  //     icon: Icons.security,
+  //     children: [
+  //       // _buildSwitchSetting(
+  //       //   icon: Icons.two_wheeler,
+  //       //   title: 'Two-Factor Authentication',
+  //       //   subtitle: 'Require 2FA for all admin logins',
+  //       //   value: _twoFactorAuth,
+  //       //   onChanged: (value) => setState(() => _twoFactorAuth = value),
+  //       // ),
+  //       // _buildSwitchSetting(
+  //       //   icon: Icons.email,
+  //       //   title: 'Email Notifications',
+  //       //   subtitle: 'Receive security alerts via email',
+  //       //   value: _emailNotifications,
+  //       //   onChanged: (value) => setState(() => _emailNotifications = value),
+  //       // ),
+  //       // _buildSwitchSetting(
+  //       //   icon: Icons.sms,
+  //       //   title: 'SMS Alerts',
+  //       //   subtitle: 'Critical alerts via SMS',
+  //       //   value: _smsAlerts,
+  //       //   onChanged: (value) => setState(() => _smsAlerts = value),
+  //       // ),
+  //       // _buildSettingItem(
+  //       //   icon: Icons.admin_panel_settings,
+  //       //   title: 'Admin Permissions',
+  //       //   value: 'Manage access levels',
+  //       //   onTap: _showAdminPermissionsDialog,
+  //       // ),
+  //       _buildSettingItem(
+  //         icon: Icons.lock,
+  //         title: 'Change Password',
+  //         value: 'Last changed 30 days ago',
+  //         onTap: () => _showPasswordDialog(),
+  //       ),
+  //     ],
+  //   );
+  // }
 
-  Widget _buildThemeSettings() {
-    return _buildSettingsSection(
-      title: 'Appearance & Language',
-      icon: Icons.palette,
-      children: [
-        _buildSettingItem(
-          icon: Icons.language,
-          title: 'Language',
-          value: _selectedLanguage,
-          onTap: () => _showLanguageDialog(),
-        ),
-        _buildSettingItem(
-          icon: Icons.brightness_6,
-          title: 'Theme',
-          value: _selectedTheme,
-          onTap: () => _showThemeDialog(),
-        ),
-        _buildSwitchSetting(
-          icon: Icons.dark_mode,
-          title: 'Dark Mode',
-          value: _darkMode,
-          onChanged: (value) => setState(() => _darkMode = value),
-        ),
-      ],
-    );
-  }
+  // Widget _buildThemeSettings() {
+  //   return _buildSettingsSection(
+  //     title: 'Appearance & Language',
+  //     icon: Icons.palette,
+  //     children: [
+  //       _buildSettingItem(
+  //         icon: Icons.language,
+  //         title: 'Language',
+  //         value: _selectedLanguage,
+  //         onTap: () => _showLanguageDialog(),
+  //       ),
+  //       _buildSettingItem(
+  //         icon: Icons.brightness_6,
+  //         title: 'Theme',
+  //         value: _selectedTheme,
+  //         onTap: () => _showThemeDialog(),
+  //       ),
+  //       _buildSwitchSetting(
+  //         icon: Icons.dark_mode,
+  //         title: 'Dark Mode',
+  //         value: _darkMode,
+  //         onChanged: (value) => setState(() => _darkMode = value),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildSettingsSection({
     required String title,

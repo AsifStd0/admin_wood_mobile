@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service_admin/core/enums/product_type.dart';
 import 'package:wood_service_admin/data/models/product_model.dart';
 import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_model.dart';
 import 'package:wood_service_admin/view/screens/dashboard/product_management/product_management_provider.dart';
@@ -18,17 +19,49 @@ class ProductManagementScreen extends StatefulWidget {
       _ProductManagementScreenState();
 }
 
-class _ProductManagementScreenState extends State<ProductManagementScreen> {
+class _ProductManagementScreenState extends State<ProductManagementScreen>
+    with SingleTickerProviderStateMixin {
   String _searchQuery = '';
   String _sortBy = 'name';
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    // Load customize products on init
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_handleTabChange);
+
+    // Load ready products by default
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProductManagementProvider>().loadCustomizeProductStats();
+      final provider = context.read<ProductManagementProvider>();
+      provider.loadReadyProductStats();
+      // Sync tab controller with provider's current type
+      if (provider.productType == ProductType.customize) {
+        _tabController.index = 1;
+      } else {
+        _tabController.index = 0;
+      }
     });
+  }
+
+  void _handleTabChange() {
+    if (!_tabController.indexIsChanging) {
+      final provider = context.read<ProductManagementProvider>();
+      if (_tabController.index == 0) {
+        // Ready Products tab
+        provider.switchProductType(ProductType.ready);
+      } else {
+        // Customize Products tab
+        provider.switchProductType(ProductType.customize);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_handleTabChange);
+    _tabController.dispose();
+    super.dispose();
   }
 
   // Convert ServiceModel list to Product list
@@ -136,23 +169,68 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     provider.refresh();
   }
 
-  // Block/Unblock Product
+  // Toggle Product Active Status (Activate/Deactivate)
+  void _toggleProductStatus(
+    Product product,
+    ProductManagementProvider provider,
+  ) async {
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final success = await provider.toggleProductStatus(
+      product.id,
+      product.isActive,
+    );
+
+    // Hide loading
+    if (mounted) Navigator.pop(context);
+
+    if (success) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${product.name} ${product.isActive ? 'deactivated' : 'activated'} successfully',
+            ),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+        // Close bottom sheet if open
+        Navigator.pop(context);
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              provider.errorMessage ?? 'Failed to update product status',
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  // Block/Unblock Product (same as activate/deactivate)
   void _toggleBlockProduct(
     Product product,
     ProductManagementProvider provider,
   ) async {
-    // TODO: Implement API call to block/unblock product
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${product.name} ${product.isBlocked ? 'unblocked' : 'blocked'} - API integration pending',
-        ),
-        backgroundColor: product.isBlocked ? Colors.green : Colors.red,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
-    provider.refresh();
+    // Block/Unblock is the same as Activate/Deactivate
+    _toggleProductStatus(product, provider);
   }
 
   void _showProductDetails(
@@ -165,7 +243,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => ProductDetailBottomSheet(
         product: product,
-        onStatusToggle: () => _toggleBlockProduct(product, provider),
+        onStatusToggle: () => _toggleProductStatus(product, provider),
         onStockUpdate: (newStock) => _updateStock(product, newStock, provider),
       ),
     );
@@ -206,47 +284,89 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
 
             final products = getProducts(provider);
 
-            return RefreshIndicator(
-              onRefresh: () => provider.refresh(),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Statistics Grid
-                    ProductStatisticsGrid(
-                      provider: provider,
-                      products: products,
+            return Column(
+              children: [
+                // Tab Bar
+                Container(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    indicator: BoxDecoration(
+                      color: Colors.blue,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(height: 24),
-
-                    // Search and Filters
-                    ProductSearchFilters(
-                      provider: provider,
-                      searchQuery: _searchQuery,
-                      currentSort: _sortBy,
-                      onSearchChanged: (query) {
-                        setState(() => _searchQuery = query);
-                      },
-                      onSortChanged: (sort) {
-                        setState(() => _sortBy = sort);
-                      },
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: Colors.grey[700],
+                    labelStyle: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
-                    const SizedBox(height: 20),
-
-                    // Products List Header
-                    _buildListHeader(provider),
-                    const SizedBox(height: 16),
-
-                    // Products List
-                    _buildProductsList(provider),
-
-                    // Pagination
-                    PaginationWidget(provider: provider),
-                  ],
+                    unselectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                    tabs: const [
+                      Tab(text: 'Ready Products'),
+                      Tab(text: 'Customize Products'),
+                    ],
+                  ),
                 ),
-              ),
+
+                // Content
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () => provider.refresh(),
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Statistics Grid
+                          ProductStatisticsGrid(
+                            provider: provider,
+                            products: products,
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Search and Filters
+                          ProductSearchFilters(
+                            provider: provider,
+                            searchQuery: _searchQuery,
+                            currentSort: _sortBy,
+                            onSearchChanged: (query) {
+                              setState(() => _searchQuery = query);
+                            },
+                            onSortChanged: (sort) {
+                              setState(() => _sortBy = sort);
+                            },
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Products List Header
+                          _buildListHeader(provider),
+                          const SizedBox(height: 16),
+
+                          // Products List
+                          _buildProductsList(provider),
+
+                          // Pagination
+                          PaginationWidget(provider: provider),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -327,15 +447,15 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 onApprove: () => _approveProduct(product, provider),
                 onReject: () => _rejectProduct(product, provider),
                 onToggleBlock: () => _toggleBlockProduct(product, provider),
-                onEdit: () {
-                  // TODO: Implement edit functionality
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Edit functionality - Coming soon'),
-                      backgroundColor: Colors.blue,
-                    ),
-                  );
-                },
+                // onEdit: () {
+                //   // TODO: Implement edit functionality
+                //   ScaffoldMessenger.of(context).showSnackBar(
+                //     SnackBar(
+                //       content: Text('Edit functionality - Coming soon'),
+                //       backgroundColor: Colors.blue,
+                //     ),
+                //   );
+                // },
               );
             },
           );

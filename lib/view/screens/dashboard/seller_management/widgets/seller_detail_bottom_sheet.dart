@@ -1,11 +1,13 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_model.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/widgets/seller_utils.dart';
 
-class SellerDetailBottomSheet extends StatelessWidget {
+class SellerDetailBottomSheet extends StatefulWidget {
   final Seller seller;
   final List<Warning> warnings;
-  final Function(String)? onStatusUpdate;
+  final Function(bool isActive, bool isVerified)? onStatusUpdate;
   final VoidCallback? onIssueWarning;
 
   const SellerDetailBottomSheet({
@@ -17,8 +19,130 @@ class SellerDetailBottomSheet extends StatelessWidget {
   });
 
   @override
+  State<SellerDetailBottomSheet> createState() =>
+      _SellerDetailBottomSheetState();
+}
+
+class _SellerDetailBottomSheetState extends State<SellerDetailBottomSheet> {
+  late bool _isActive;
+  late bool _isVerified;
+  bool _isUpdating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isActive = widget.seller.isActive;
+    _isVerified = widget.seller.isVerified;
+  }
+
+  @override
+  void didUpdateWidget(SellerDetailBottomSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.seller.id != widget.seller.id) {
+      _isActive = widget.seller.isActive;
+      _isVerified = widget.seller.isVerified;
+    }
+  }
+
+  Future<void> _handleActiveStatusChange(bool value) async {
+    if (_isUpdating) {
+      log('⏸️ Update already in progress, ignoring');
+      return;
+    }
+
+    log('🔄 Active Status Change: $value (was: $_isActive)');
+    setState(() {
+      _isActive = value;
+      _isUpdating = true;
+    });
+
+    if (widget.onStatusUpdate != null) {
+      log(
+        '📤 Calling onStatusUpdate with: isActive=$value, isVerified=$_isVerified',
+      );
+      try {
+        widget.onStatusUpdate!(value, _isVerified);
+        log('✅ onStatusUpdate called successfully');
+        // Reset updating flag after a delay to allow API call to complete
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              _isUpdating = false;
+            });
+          }
+        });
+      } catch (e) {
+        log('❌ Error in onStatusUpdate: $e');
+        // Revert on error
+        if (mounted) {
+          setState(() {
+            _isActive = !value;
+            _isUpdating = false;
+          });
+        }
+      }
+    } else {
+      log('⚠️ onStatusUpdate is null!');
+      if (mounted) {
+        setState(() {
+          _isActive = !value;
+          _isUpdating = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleVerifiedStatusChange(bool value) async {
+    if (_isUpdating) {
+      log('⏸️ Update already in progress, ignoring');
+      return;
+    }
+
+    log('🔄 Verified Status Change: $value (was: $_isVerified)');
+    setState(() {
+      _isVerified = value;
+      _isUpdating = true;
+    });
+
+    if (widget.onStatusUpdate != null) {
+      log(
+        '📤 Calling onStatusUpdate with: isActive=$_isActive, isVerified=$value',
+      );
+      try {
+        widget.onStatusUpdate!(_isActive, value);
+        log('✅ onStatusUpdate called successfully');
+        // Reset updating flag after a delay to allow API call to complete
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              _isUpdating = false;
+            });
+          }
+        });
+      } catch (e) {
+        log('❌ Error in onStatusUpdate: $e');
+        // Revert on error
+        if (mounted) {
+          setState(() {
+            _isVerified = !value;
+            _isUpdating = false;
+          });
+        }
+      }
+    } else {
+      log('⚠️ onStatusUpdate is null!');
+      if (mounted) {
+        setState(() {
+          _isVerified = !value;
+          _isUpdating = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final statusColor = SellerUtils.getStatusColor(seller.status);
+    final statusColor = SellerUtils.getStatusColor(widget.seller.status);
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -39,25 +163,25 @@ class SellerDetailBottomSheet extends StatelessWidget {
                   CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.blue[100],
-                    child: seller.profileImage != null
+                    child: widget.seller.profileImage != null
                         ? ClipOval(
                             child: Image.network(
-                              seller.profileImage!,
+                              widget.seller.profileImage!,
                               width: 48,
                               height: 48,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   Text(
-                                seller.name[0].toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                                    widget.seller.name[0].toUpperCase(),
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                             ),
                           )
                         : Text(
-                            seller.name[0].toUpperCase(),
+                            widget.seller.name[0].toUpperCase(),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -70,16 +194,16 @@ class SellerDetailBottomSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          seller.businessName.isNotEmpty
-                              ? seller.businessName
-                              : seller.name,
+                          widget.seller.businessName.isNotEmpty
+                              ? widget.seller.businessName
+                              : widget.seller.name,
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          seller.name,
+                          widget.seller.name,
                           style: TextStyle(color: Colors.grey[600]),
                         ),
                       ],
@@ -106,7 +230,7 @@ class SellerDetailBottomSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      seller.status.toUpperCase(),
+                      widget.seller.status.toUpperCase(),
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.w600,
@@ -114,10 +238,10 @@ class SellerDetailBottomSheet extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  if (onIssueWarning != null)
+                  if (widget.onIssueWarning != null)
                     OutlinedButton(
                       onPressed: () {
-                        onIssueWarning!();
+                        widget.onIssueWarning!();
                         Navigator.pop(context);
                       },
                       style: OutlinedButton.styleFrom(
@@ -129,64 +253,163 @@ class SellerDetailBottomSheet extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
+              // Status Controls
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey[200]!),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Admin Controls',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Active Status Toggle
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              _isActive ? Icons.check_circle : Icons.cancel,
+                              color: _isActive ? Colors.green : Colors.red,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Active Status',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Switch(
+                          value: _isActive,
+                          onChanged: _isUpdating
+                              ? null
+                              : (value) => _handleActiveStatusChange(value),
+                          activeColor: Colors.green,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    // Verified Status Toggle
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              _isVerified
+                                  ? Icons.verified
+                                  : Icons.verified_outlined,
+                              color: _isVerified ? Colors.blue : Colors.grey,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Verified Status',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Switch(
+                          value: _isVerified,
+                          onChanged: _isUpdating
+                              ? null
+                              : (value) => _handleVerifiedStatusChange(value),
+                          activeColor: Colors.blue,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
               // Business Information
               const Text(
                 'Business Information',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
-              _InfoItem(label: 'Email', value: seller.email, icon: Icons.email),
-              _InfoItem(label: 'Phone', value: seller.phone, icon: Icons.phone),
-              if (seller.taxId.isNotEmpty)
+              _InfoItem(
+                label: 'Email',
+                value: widget.seller.email,
+                icon: Icons.email,
+              ),
+              _InfoItem(
+                label: 'Phone',
+                value: widget.seller.phone,
+                icon: Icons.phone,
+              ),
+              if (widget.seller.taxId.isNotEmpty)
                 _InfoItem(
                   label: 'IBAN',
-                  value: seller.taxId,
+                  value: widget.seller.taxId,
                   icon: Icons.account_balance,
                 ),
-              if (seller.businessAddress.isNotEmpty)
+              if (widget.seller.businessAddress.isNotEmpty)
                 _InfoItem(
                   label: 'Address',
-                  value: seller.businessAddress,
+                  value: widget.seller.businessAddress,
                   icon: Icons.location_on,
                 ),
-              if (seller.businessDescription.isNotEmpty)
+              if (widget.seller.businessDescription.isNotEmpty)
                 _InfoItem(
                   label: 'Description',
-                  value: seller.businessDescription,
+                  value: widget.seller.businessDescription,
                   icon: Icons.description,
                 ),
               _InfoItem(
                 label: 'Registered',
-                value: SellerUtils.formatDate(seller.registrationDate),
+                value: SellerUtils.formatDate(widget.seller.registrationDate),
                 icon: Icons.calendar_today,
               ),
               const SizedBox(height: 20),
 
               // Documents Section
-              if (seller.documents.isNotEmpty) ...[
+              if (widget.seller.documents.isNotEmpty) ...[
                 Text(
-                  'Documents (${seller.documents.length})',
+                  'Documents (${widget.seller.documents.length})',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...seller.documents.map((doc) => _DocumentItem(docUrl: doc)),
+                ...widget.seller.documents.map(
+                  (doc) => _DocumentItem(docUrl: doc),
+                ),
                 const SizedBox(height: 20),
               ],
 
               // Warnings Section
-              if (warnings.isNotEmpty) ...[
+              if (widget.warnings.isNotEmpty) ...[
                 Text(
-                  'Warnings (${warnings.length})',
+                  'Warnings (${widget.warnings.length})',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...warnings.map((warning) => _WarningItem(warning: warning)),
+                ...widget.warnings.map(
+                  (warning) => _WarningItem(warning: warning),
+                ),
               ],
             ],
           ),
@@ -297,9 +520,7 @@ class _WarningItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: warningColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: warningColor.withOpacity(0.3),
-        ),
+        border: Border.all(color: warningColor.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -86,6 +86,13 @@ class AppEndpoints {
   static const String adminServices = '/admin/services';
   static const String adminServiceDetail = '/admin/services/{id}';
 
+  // Admin Advertisement Endpoints
+  static const String adminAds = '/ads/admin';
+  static const String adminAdsAll = '/ads/admin/all';
+  static const String adminAdDetail = '/ads/{id}';
+  static const String adminAdApprove = '/ads/{id}/approve';
+  static const String adminAdReject = '/ads/{id}/reject';
+
   // Notification Endpoints
   static const String notifications = '/notifications';
   static const String sendNotification = '/notifications/send';

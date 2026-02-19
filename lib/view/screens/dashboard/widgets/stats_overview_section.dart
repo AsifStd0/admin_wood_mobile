@@ -12,7 +12,7 @@ class StatsOverviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -35,7 +35,6 @@ class StatsOverviewSection extends StatelessWidget {
             subtitle: '${stats['pendingSellers']} pending',
             color: Colors.blue,
             icon: Icons.store_rounded,
-            trend: '+12 this month',
           ),
           _StatCard(
             onClick: () {
@@ -51,7 +50,6 @@ class StatsOverviewSection extends StatelessWidget {
             subtitle: 'Marketplace users',
             color: Colors.purple,
             icon: Icons.people_rounded,
-            trend: '+45 this week',
           ),
           _StatCard(
             onClick: () {
@@ -67,7 +65,6 @@ class StatsOverviewSection extends StatelessWidget {
             subtitle: 'Listed items',
             color: Colors.green,
             icon: Icons.inventory_2_rounded,
-            trend: '+23 new',
           ),
           _StatCard(
             onClick: () {
@@ -83,7 +80,6 @@ class StatsOverviewSection extends StatelessWidget {
             subtitle: 'Special requests',
             color: Colors.orange,
             icon: Icons.design_services_rounded,
-            trend: '+8 pending',
           ),
         ],
       ),
@@ -97,7 +93,6 @@ class _StatCard extends StatelessWidget {
   final String subtitle;
   final Color color;
   final IconData icon;
-  final String trend;
   final VoidCallback? onClick;
 
   const _StatCard({
@@ -106,7 +101,6 @@ class _StatCard extends StatelessWidget {
     required this.subtitle,
     required this.color,
     required this.icon,
-    required this.trend,
     this.onClick,
   });
 
@@ -128,49 +122,32 @@ class _StatCard extends StatelessWidget {
           border: Border.all(color: Colors.grey[100]!),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(8),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.only(top: 8),
                     decoration: BoxDecoration(
                       color: color.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(icon, color: color, size: 18),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      trend,
-                      style: const TextStyle(
-                        fontSize: 8,
-                        color: Colors.green,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    child: Icon(icon, color: color, size: 22),
                   ),
                 ],
               ),
               Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     value,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
                     ),
@@ -179,7 +156,7 @@ class _StatCard extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w500,
                     ),

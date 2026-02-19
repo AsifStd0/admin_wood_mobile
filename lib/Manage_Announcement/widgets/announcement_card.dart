@@ -20,12 +20,14 @@ class AnnouncementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(announcement.status);
     final typeColor = AnnouncementUtils.getTypeColor(announcement.type);
     final typeIcon = AnnouncementUtils.getTypeIcon(announcement.type);
     final statusColor = AnnouncementUtils.getStatusColor(announcement.status);
     final statusIcon = AnnouncementUtils.getStatusIcon(announcement.status);
-    final priorityColor =
-        AnnouncementUtils.getPriorityColor(announcement.priority);
+    final priorityColor = AnnouncementUtils.getPriorityColor(
+      announcement.priority,
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -96,7 +98,11 @@ class AnnouncementCard extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(statusIcon, size: 12, color: statusColor),
+                                    Icon(
+                                      statusIcon,
+                                      size: 12,
+                                      color: statusColor,
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
                                       announcement.status.toUpperCase(),
@@ -188,40 +194,40 @@ class AnnouncementCard extends StatelessWidget {
                 // Recipients and Stats
                 Row(
                   children: [
-                    Icon(Icons.people_outline,
-                        size: 14, color: Colors.grey[600]),
+                    Icon(
+                      Icons.people_outline,
+                      size: 14,
+                      color: Colors.grey[600],
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       announcement.recipients.join(', '),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const Spacer(),
                     if (announcement.status == 'sent') ...[
-                      Icon(Icons.check_circle_outline,
-                          size: 14, color: Colors.green),
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 14,
+                        color: Colors.green,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${announcement.statistics.delivered} delivered',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                       const SizedBox(width: 12),
-                      Icon(Icons.visibility_outlined,
-                          size: 14, color: Colors.blue),
+                      Icon(
+                        Icons.visibility_outlined,
+                        size: 14,
+                        color: Colors.blue,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${announcement.statistics.read} read',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ],
@@ -238,27 +244,25 @@ class AnnouncementCard extends StatelessWidget {
                               announcement.sentAt!,
                             )
                           : 'Created ${AnnouncementUtils.getRelativeTime(announcement.createdAt)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                     const Spacer(),
                     // Action Buttons
-                    if (announcement.status == 'draft') ...[
+                    // Send button only for draft announcements
+                    if (announcement.status == 'draft')
                       IconButton(
                         icon: const Icon(Icons.send, size: 18),
                         color: Colors.green,
                         onPressed: onSend,
                         tooltip: 'Send',
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.edit, size: 18),
-                        color: Colors.blue,
-                        onPressed: onEdit,
-                        tooltip: 'Edit',
-                      ),
-                    ],
+                    // Edit button available for all announcements
+                    IconButton(
+                      icon: const Icon(Icons.edit, size: 18),
+                      color: Colors.blue,
+                      onPressed: onEdit,
+                      tooltip: 'Edit',
+                    ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline, size: 18),
                       color: Colors.red,

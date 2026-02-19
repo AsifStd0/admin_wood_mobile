@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/announcements_section.dart';
-import 'package:wood_service_admin/view/screens/dashboard/widgets/dashboard_header.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/platform_ads_section.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/product_type_section.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/quick_actions_card.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/recent_activity_section.dart';
-import 'package:wood_service_admin/view/screens/dashboard/widgets/seller_promotion_section.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/stats_overview_section.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/today_overview_section.dart';
 import 'package:wood_service_admin/view_model/dashboard_provider.dart';
@@ -70,14 +68,6 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
         title: const Text('Dashboard'),
         centerTitle: true,
         automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              context.read<DashboardProvider>().refresh();
-            },
-          ),
-        ],
       ),
       body: Consumer<DashboardProvider>(
         builder: (context, provider, child) {
@@ -112,8 +102,8 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
               slivers: [
                 SliverList(
                   delegate: SliverChildListDelegate([
-                    const DashboardHeader(),
-                    const SizedBox(height: 4),
+                    // const DashboardHeader(),
+                    // const SizedBox(height: 4),
 
                     // ! Buyer Seller Product Order
                     StatsOverviewSection(stats: stats),
@@ -132,10 +122,6 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
                     // Platform Ads Section
                     const PlatformAdsSection(),
                     const SizedBox(height: 14),
-
-                    // Seller Promotion Section
-                    const SellerPromotionSection(),
-                    const SizedBox(height: 24),
 
                     // Announcements Section
                     const AnnouncementsSection(),

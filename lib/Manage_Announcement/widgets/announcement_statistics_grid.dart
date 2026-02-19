@@ -4,17 +4,15 @@ import 'package:wood_service_admin/Manage_Announcement/annoucment_provider.dart'
 class AnnouncementStatisticsGrid extends StatelessWidget {
   final AnnouncementProvider provider;
 
-  const AnnouncementStatisticsGrid({
-    super.key,
-    required this.provider,
-  });
+  const AnnouncementStatisticsGrid({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
     final stats = provider.stats;
     final totalAnnouncements = stats?.total ?? 0;
     final sentAnnouncements = stats?.sent ?? 0;
-    final draftAnnouncements = stats?.draft ?? 0;
+    // final draftAnnouncements = stats?.draft ?? 0;
+    final totalDelivered = stats?.totalDelivered ?? 0;
     final readRate = stats?.readRate ?? 0.0;
 
     return GridView.count(
@@ -42,12 +40,12 @@ class AnnouncementStatisticsGrid extends StatelessWidget {
               : '0% of total',
         ),
         _StatCard(
-          title: 'Drafts',
-          value: draftAnnouncements.toString(),
+          title: 'totalDelivered',
+          value: totalDelivered.toString(),
           icon: Icons.edit_outlined,
           color: Colors.orange,
           subtitle: totalAnnouncements > 0
-              ? '${(draftAnnouncements / totalAnnouncements * 100).toStringAsFixed(0)}% of total'
+              ? '${(totalDelivered / totalAnnouncements * 100).toStringAsFixed(0)}% of total'
               : '0% of total',
         ),
         _StatCard(

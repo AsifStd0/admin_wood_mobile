@@ -343,7 +343,7 @@ class CustomButtonUtils {
       isLoading: isLoading,
       disabled: disabled,
       width: width ?? double.infinity,
-      height: 60, // Tall height for category buttons
+      height: 30, // Tall height for category buttons
       borderRadius: 16.0, // More rounded corners
       // padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       hapticFeedback: hapticFeedback,
@@ -469,6 +469,7 @@ class CustomButtonUtils {
           ),
       type: ButtonType.primary,
       // size: ButtonSize.large,
+      padding: padding ?? EdgeInsets.symmetric(vertical: 10),
       isLoading: isLoading,
       disabled: disabled,
       width: width ?? double.infinity,

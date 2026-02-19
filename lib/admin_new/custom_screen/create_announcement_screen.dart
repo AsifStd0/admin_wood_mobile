@@ -338,7 +338,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -656,7 +656,8 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
 
     final provider = context.read<AnnouncementProvider>();
 
-    final announcementData = {
+    // Prepare announcement data
+    final announcementData = <String, dynamic>{
       'title': _titleController.text,
       'type': _announcementType,
       'message': _messageController.text,
@@ -664,19 +665,23 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
       'sendEmail': _sendEmail,
       'sendPush': _sendPush,
       'priority': _priority,
-      'status': _scheduleForLater ? 'draft' : 'sent',
     };
+
+    // Only include status for new announcements, not for updates
+    if (widget.announcementId == null) {
+      announcementData['status'] = _scheduleForLater ? 'draft' : 'sent';
+    }
 
     try {
       AnnouncementModel? result;
       if (widget.announcementId != null) {
-        // Update existing announcement
+        // Update existing announcement (without status field)
         result = await provider.updateAnnouncement(
           widget.announcementId!,
           announcementData,
         );
       } else {
-        // Create new announcement
+        // Create new announcement (with status field)
         result = await provider.createAnnouncement(announcementData);
       }
 

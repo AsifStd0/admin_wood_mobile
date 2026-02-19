@@ -34,7 +34,8 @@ class AnnouncementModel {
   final String id;
   final String title;
   final String message;
-  final String type; // General, Urgent, Promotion, Update, Maintenance, Warning, Welcome, Reminder
+  final String
+  type; // General, Urgent, Promotion, Update, Maintenance, Warning, Welcome, Reminder
   final String priority; // Low, Normal, High, Critical
   final List<String> recipients;
   final bool sendEmail;
@@ -76,17 +77,13 @@ class AnnouncementModel {
       sendEmail: json['sendEmail'] ?? false,
       sendPush: json['sendPush'] ?? false,
       status: json['status'] ?? 'draft',
-      sentAt: json['sentAt'] != null
-          ? DateTime.parse(json['sentAt'])
-          : null,
+      sentAt: json['sentAt'] != null ? DateTime.parse(json['sentAt']) : null,
       createdBy: json['createdBy'] != null
           ? (json['createdBy'] is Map
-              ? UserInfo.fromJson(json['createdBy'])
-              : null)
+                ? UserInfo.fromJson(json['createdBy'])
+                : null)
           : null,
-      statistics: AnnouncementStatistics.fromJson(
-        json['statistics'] ?? {},
-      ),
+      statistics: AnnouncementStatistics.fromJson(json['statistics'] ?? {}),
       readBy: List<String>.from(json['readBy'] ?? []),
       createdAt: DateTime.parse(
         json['createdAt'] ?? DateTime.now().toIso8601String(),
@@ -128,7 +125,8 @@ class AnnouncementListResponse {
     return AnnouncementListResponse(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      announcements: (json['data']?['announcements'] as List<dynamic>?)
+      announcements:
+          (json['data']?['announcements'] as List<dynamic>?)
               ?.map((e) => AnnouncementModel.fromJson(e))
               .toList() ??
           [],
@@ -161,7 +159,7 @@ class AnnouncementStatsResponse {
 /// Announcement Stats
 class AnnouncementStats {
   final int total;
-  final int draft;
+  // final int draft;
   final int sent;
   final int totalRecipients;
   final int totalDelivered;
@@ -170,7 +168,7 @@ class AnnouncementStats {
 
   AnnouncementStats({
     required this.total,
-    required this.draft,
+    // required this.draft,
     required this.sent,
     required this.totalRecipients,
     required this.totalDelivered,
@@ -181,7 +179,7 @@ class AnnouncementStats {
   factory AnnouncementStats.fromJson(Map<String, dynamic> json) {
     return AnnouncementStats(
       total: json['total'] ?? 0,
-      draft: json['draft'] ?? 0,
+      // draft: json['draft'] ?? 0,
       sent: json['sent'] ?? 0,
       totalRecipients: json['totalRecipients'] ?? 0,
       totalDelivered: json['totalDelivered'] ?? 0,
@@ -199,11 +197,7 @@ class UserInfo {
   final String name;
   final String email;
 
-  UserInfo({
-    required this.id,
-    required this.name,
-    required this.email,
-  });
+  UserInfo({required this.id, required this.name, required this.email});
 
   factory UserInfo.fromJson(Map<String, dynamic> json) {
     return UserInfo(

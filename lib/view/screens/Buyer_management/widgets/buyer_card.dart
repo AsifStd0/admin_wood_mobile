@@ -5,21 +5,11 @@ import 'package:wood_service_admin/view/screens/Buyer_management/widgets/buyer_u
 class BuyerCard extends StatelessWidget {
   final Buyer buyer;
   final VoidCallback onTap;
-  final VoidCallback onBlockToggle;
-  final VoidCallback onEdit;
 
-  const BuyerCard({
-    super.key,
-    required this.buyer,
-    required this.onTap,
-    required this.onBlockToggle,
-    required this.onEdit,
-  });
+  const BuyerCard({super.key, required this.buyer, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = BuyerUtils.getStatusColor(buyer.isActive);
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -108,18 +98,43 @@ class BuyerCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              _StatusChip(
-                                text: buyer.type,
-                                color: Colors.blue,
-                              ),
-                              const SizedBox(width: 6),
-                              _StatusChip(
-                                text: BuyerUtils.getStatusText(buyer.isActive),
-                                color: statusColor,
-                              ),
-                            ],
+                          // Verified Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: buyer.isVerified
+                                  ? Colors.blue.withOpacity(0.1)
+                                  : Colors.grey.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  buyer.isVerified
+                                      ? Icons.verified
+                                      : Icons.verified_outlined,
+                                  size: 10,
+                                  color: buyer.isVerified
+                                      ? Colors.blue
+                                      : Colors.grey,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  buyer.isVerified ? 'VERIFIED' : 'UNVERIFIED',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                    color: buyer.isVerified
+                                        ? Colors.blue
+                                        : Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -127,6 +142,45 @@ class BuyerCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        // Active Status Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: buyer.isActive
+                                ? Colors.green.withOpacity(0.1)
+                                : Colors.red.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                buyer.isActive
+                                    ? Icons.check_circle
+                                    : Icons.cancel,
+                                size: 10,
+                                color: buyer.isActive
+                                    ? Colors.green
+                                    : Colors.red,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                buyer.isActive ? 'ACTIVE' : 'INACTIVE',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  color: buyer.isActive
+                                      ? Colors.green
+                                      : Colors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
                         Text(
                           BuyerUtils.formatDate(buyer.joinDate),
                           style: TextStyle(
@@ -140,115 +194,50 @@ class BuyerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Action Buttons
-                Container(height: 1, color: Colors.grey[100]),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    _ActionButton(
-                      icon: Icons.visibility_outlined,
-                      label: 'View',
-                      color: Colors.blue,
-                      onPressed: onTap,
+                // View Button - Compact and user-friendly
+                InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.blue.withOpacity(0.2),
+                        width: 1,
+                      ),
                     ),
-                    _ActionButton(
-                      icon: buyer.isBlocked
-                          ? Icons.lock_open_outlined
-                          : Icons.block_outlined,
-                      label: buyer.isBlocked ? 'Unblock' : 'Block',
-                      color: buyer.isBlocked ? Colors.green : Colors.red,
-                      onPressed: onBlockToggle,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.visibility_outlined,
+                          size: 16,
+                          color: Colors.blue[700],
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'View Details',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.blue[700],
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 12,
+                          color: Colors.blue[700],
+                        ),
+                      ],
                     ),
-                    _ActionButton(
-                      icon: Icons.edit_outlined,
-                      label: 'Edit',
-                      color: Colors.orange,
-                      onPressed: onEdit,
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  final String text;
-  final Color color;
-
-  const _StatusChip({
-    required this.text,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onPressed;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 14, color: color),
-        label: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: color,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          minimumSize: Size.zero,
         ),
       ),
     );

@@ -3,20 +3,19 @@ import 'package:flutter/material.dart';
 class ProductTypeSection extends StatelessWidget {
   final Map<String, dynamic> stats;
 
-  const ProductTypeSection({
-    super.key,
-    required this.stats,
-  });
+  const ProductTypeSection({super.key, required this.stats});
 
   @override
   Widget build(BuildContext context) {
     final readyProducts = stats['readyProducts'] as int;
     final customProducts = stats['customProducts'] as int;
     final total = readyProducts + customProducts;
-    final readyPercentage =
-        total > 0 ? ((readyProducts / total) * 100).round() : 0;
-    final customPercentage =
-        total > 0 ? ((customProducts / total) * 100).round() : 0;
+    final readyPercentage = total > 0
+        ? ((readyProducts / total) * 100).round()
+        : 0;
+    final customPercentage = total > 0
+        ? ((customProducts / total) * 100).round()
+        : 0;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
