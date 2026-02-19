@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:wood_service_admin/core/constants/app_endpoints.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
 import 'package:wood_service_admin/core/services/api_service.dart';
+import 'package:wood_service_admin/data/models/advertisement_model.dart';
 import 'package:wood_service_admin/data/models/announcement_model.dart';
 import 'package:wood_service_admin/data/models/dashboard_model.dart';
 import 'package:wood_service_admin/data/models/dashboard_model_home.dart';
@@ -404,15 +406,30 @@ class DashboardService {
   /// Update User
   Future<bool> updateUser(String userId, Map<String, dynamic> data) async {
     try {
+      log('📡 updateUser API call');
+      log('   User ID: $userId');
+      log('   Data: $data');
+
       final endpoint = AppEndpoints.replacePathParam(
         AppEndpoints.adminUserDetail,
         'id',
         userId,
       );
+      log('   Endpoint: $endpoint');
+
       final response = await _apiService.put(endpoint, data: data);
-      return response.statusCode == 200 && response.data['success'] == true;
-    } catch (e) {
-      log("Update user error: $e");
+
+      log('   Response Status: ${response.statusCode}');
+      log('   Response Data: ${response.data}');
+
+      final success =
+          response.statusCode == 200 && response.data['success'] == true;
+      log('   Success: $success');
+
+      return success;
+    } catch (e, stackTrace) {
+      log("❌ Update user error: $e");
+      log("   Stack trace: $stackTrace");
       return false;
     }
   }
@@ -477,15 +494,30 @@ class DashboardService {
     Map<String, dynamic> data,
   ) async {
     try {
+      log('📡 updateService API call');
+      log('   Service ID: $serviceId');
+      log('   Data: $data');
+
       final endpoint = AppEndpoints.replacePathParam(
         AppEndpoints.adminServiceDetail,
         'id',
         serviceId,
       );
+      log('   Endpoint: $endpoint');
+
       final response = await _apiService.put(endpoint, data: data);
-      return response.statusCode == 200 && response.data['success'] == true;
-    } catch (e) {
-      log("Update service error: $e");
+
+      log('   Response Status: ${response.statusCode}');
+      log('   Response Data: ${response.data}');
+
+      final success =
+          response.statusCode == 200 && response.data['success'] == true;
+      log('   Success: $success');
+
+      return success;
+    } catch (e, stackTrace) {
+      log("❌ Update service error: $e");
+      log("   Stack trace: $stackTrace");
       return false;
     }
   }
@@ -590,7 +622,7 @@ class DashboardService {
           message: response.data['message'] ?? 'Failed to load statistics',
           stats: AnnouncementStats(
             total: 0,
-            draft: 0,
+            // draft: 0,
             sent: 0,
             totalRecipients: 0,
             totalDelivered: 0,
@@ -606,7 +638,7 @@ class DashboardService {
         message: 'Network error',
         stats: AnnouncementStats(
           total: 0,
-          draft: 0,
+          // draft: 0,
           sent: 0,
           totalRecipients: 0,
           totalDelivered: 0,
@@ -762,6 +794,259 @@ class DashboardService {
       return response.statusCode == 200 && response.data['success'] == true;
     } catch (e) {
       log("Delete announcement error: $e");
+      return false;
+    }
+  }
+
+  // ==================== Advertisement Methods ====================
+
+  /// Get All Advertisements (Admin)
+  Future<AdvertisementListResponse> getAdvertisements({
+    int page = 1,
+    int limit = 10,
+    bool? isActive,
+    String? status,
+  }) async {
+    try {
+      log(
+        "-----------------Get advertisements - page: $page, limit: $limit, isActive: $isActive, status: $status",
+      );
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
+      if (isActive != null) {
+        queryParams['isActive'] = isActive;
+        log("Adding isActive filter: $isActive");
+      } else {
+        log("No isActive filter (showing all active statuses)");
+      }
+      if (status != null && status.isNotEmpty) {
+        queryParams['status'] = status;
+        log("Adding status filter: $status");
+      } else {
+        log("No status filter (showing all statuses)");
+      }
+
+      log("Get advertisements API call - queryParams: $queryParams");
+
+      final response = await _apiService.get(
+        AppEndpoints.adminAdsAll,
+        queryParameters: queryParams,
+      );
+
+      if (response.statusCode == 200) {
+        return AdvertisementListResponse.fromJson(response.data);
+      } else {
+        return AdvertisementListResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to load advertisements',
+          advertisements: [],
+          pagination: PaginationInfo(
+            page: page,
+            limit: limit,
+            total: 0,
+            pages: 0,
+          ),
+        );
+      }
+    } catch (e) {
+      log("Get advertisements error: $e");
+      return AdvertisementListResponse(
+        success: false,
+        message: 'Network error. Please check your connection',
+        advertisements: [],
+        pagination: PaginationInfo(
+          page: page,
+          limit: limit,
+          total: 0,
+          pages: 0,
+        ),
+      );
+    }
+  }
+
+  /// Get Advertisement By ID
+  Future<AdvertisementResponse?> getAdvertisementById(String id) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAdDetail,
+        'id',
+        id,
+      );
+      final response = await _apiService.get(endpoint);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AdvertisementResponse.fromJson(response.data);
+      }
+      return null;
+    } catch (e) {
+      log("Get advertisement by id error: $e");
+      return null;
+    }
+  }
+
+  /// Create Advertisement
+  Future<AdvertisementResponse?> createAdvertisement({
+    required String serviceId,
+    required int position,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final data = {
+        'serviceId': serviceId,
+        'position': position,
+        'startDate': startDate.toIso8601String(),
+        'endDate': endDate.toIso8601String(),
+      };
+
+      log("Creating advertisement with data: $data");
+
+      final response = await _apiService.post(
+        AppEndpoints.adminAds,
+        data: data,
+      );
+
+      log("Advertisement response status: ${response.statusCode}");
+      log("Advertisement response data type: ${response.data.runtimeType}");
+      log("Advertisement response data: ${response.data}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // Handle case where response.data might be a String
+        Map<String, dynamic> responseData;
+        if (response.data is String) {
+          // If it's a string, try to parse it as JSON
+          try {
+            responseData =
+                jsonDecode(response.data as String) as Map<String, dynamic>;
+          } catch (e) {
+            log("Failed to parse response string as JSON: $e");
+            return null;
+          }
+        } else if (response.data is Map) {
+          responseData = response.data as Map<String, dynamic>;
+        } else {
+          log("Unexpected response data type: ${response.data.runtimeType}");
+          return null;
+        }
+
+        if (responseData['success'] == true) {
+          return AdvertisementResponse.fromJson(responseData);
+        } else {
+          log("Advertisement creation failed: ${responseData['message']}");
+        }
+      } else {
+        log(
+          "Advertisement creation failed with status: ${response.statusCode}",
+        );
+      }
+      return null;
+    } catch (e, stackTrace) {
+      log("Create advertisement error: $e");
+      log("Stack trace: $stackTrace");
+      return null;
+    }
+  }
+
+  /// Update Advertisement
+  Future<AdvertisementResponse?> updateAdvertisement({
+    required String id,
+    int? position,
+    bool? isActive,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    try {
+      final data = <String, dynamic>{};
+      if (position != null) data['position'] = position;
+      if (isActive != null) data['isActive'] = isActive;
+      if (startDate != null) {
+        data['startDate'] = startDate.toIso8601String();
+      }
+      if (endDate != null) {
+        data['endDate'] = endDate.toIso8601String();
+      }
+
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAdDetail,
+        'id',
+        id,
+      );
+      final response = await _apiService.put(endpoint, data: data);
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AdvertisementResponse.fromJson(response.data);
+      }
+      return null;
+    } catch (e) {
+      log("Update advertisement error: $e");
+      return null;
+    }
+  }
+
+  /// Approve Advertisement
+  Future<AdvertisementResponse?> approveAdvertisement({
+    required String id,
+    required int position,
+  }) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAdApprove,
+        'id',
+        id,
+      );
+      final response = await _apiService.put(
+        endpoint,
+        data: {'position': position},
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AdvertisementResponse.fromJson(response.data);
+      }
+      return null;
+    } catch (e) {
+      log("Approve advertisement error: $e");
+      return null;
+    }
+  }
+
+  /// Reject Advertisement
+  Future<AdvertisementResponse?> rejectAdvertisement({
+    required String id,
+    required String reason,
+  }) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAdReject,
+        'id',
+        id,
+      );
+      final response = await _apiService.put(
+        endpoint,
+        data: {'reason': reason},
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return AdvertisementResponse.fromJson(response.data);
+      }
+      return null;
+    } catch (e) {
+      log("Reject advertisement error: $e");
+      return null;
+    }
+  }
+
+  /// Delete Advertisement
+  Future<bool> deleteAdvertisement(String id) async {
+    try {
+      final endpoint = AppEndpoints.replacePathParam(
+        AppEndpoints.adminAdDetail,
+        'id',
+        id,
+      );
+      final response = await _apiService.delete(endpoint);
+
+      return response.statusCode == 200 && response.data['success'] == true;
+    } catch (e) {
+      log("Delete advertisement error: $e");
       return false;
     }
   }

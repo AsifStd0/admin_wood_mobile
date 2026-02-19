@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_model.dart';
-import 'package:wood_service_admin/view/screens/dashboard/seller_management/widgets/seller_utils.dart';
 
 class SellerCard extends StatelessWidget {
   final Seller seller;
   final List<Warning> warnings;
   final VoidCallback onTap;
-  final Function(String) onStatusUpdate;
+  final Function(bool, bool)? onStatusUpdate;
   final VoidCallback onIssueWarning;
 
   const SellerCard({
@@ -14,15 +13,12 @@ class SellerCard extends StatelessWidget {
     required this.seller,
     required this.warnings,
     required this.onTap,
-    required this.onStatusUpdate,
+    this.onStatusUpdate,
     required this.onIssueWarning,
   });
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = SellerUtils.getStatusColor(seller.status);
-    final statusIcon = SellerUtils.getStatusIcon(seller.status);
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -100,30 +96,87 @@ class SellerCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(statusIcon, size: 12, color: statusColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            seller.status.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: statusColor,
-                            ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // Verified Status Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
                           ),
-                        ],
-                      ),
+                          decoration: BoxDecoration(
+                            color: seller.isVerified
+                                ? Colors.blue.withOpacity(0.1)
+                                : Colors.grey.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                seller.isVerified
+                                    ? Icons.verified
+                                    : Icons.verified_outlined,
+                                size: 10,
+                                color: seller.isVerified
+                                    ? Colors.blue
+                                    : Colors.grey,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                seller.isVerified ? 'VERIFIED' : 'UNVERIFIED',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  color: seller.isVerified
+                                      ? Colors.blue
+                                      : Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        // Active Status Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: seller.isActive
+                                ? Colors.green.withOpacity(0.1)
+                                : Colors.red.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                seller.isActive
+                                    ? Icons.check_circle
+                                    : Icons.cancel,
+                                size: 10,
+                                color: seller.isActive
+                                    ? Colors.green
+                                    : Colors.red,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                seller.isActive ? 'ACTIVE' : 'INACTIVE',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  color: seller.isActive
+                                      ? Colors.green
+                                      : Colors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

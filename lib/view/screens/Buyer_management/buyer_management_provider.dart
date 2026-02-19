@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/core/enums/loading_state.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
@@ -83,6 +85,74 @@ class BuyerManagementProvider extends ChangeNotifier {
   /// Refresh buyers
   Future<void> refresh() async {
     await loadBuyerStats();
+  }
+
+  /// Update Buyer Status (isActive and isVerified)
+  Future<bool> updateBuyerStatus(
+    String buyerId,
+    bool isActive,
+    bool isVerified,
+  ) async {
+    try {
+      log('🔄 updateBuyerStatus called');
+      log('   Buyer ID: $buyerId');
+      log('   isActive: $isActive');
+      log('   isVerified: $isVerified');
+
+      final updateData = {
+        'isActive': isActive,
+        'isVerified': isVerified,
+      };
+      log('   Update Data: $updateData');
+
+      final success = await _dashboardService.updateUser(
+        buyerId,
+        updateData,
+      );
+
+      log('   API Response: $success');
+
+      if (success) {
+        log('✅ Status updated successfully, refreshing list...');
+        // Refresh the buyer list to get updated data
+        await loadBuyerStats();
+        log('✅ List refreshed');
+        return true;
+      } else {
+        _errorMessage = 'Failed to update buyer status';
+        log('❌ Failed to update buyer status');
+        notifyListeners();
+        return false;
+      }
+    } catch (e, stackTrace) {
+      _errorMessage = 'Error updating buyer status: ${e.toString()}';
+      log('❌ Error updating buyer status: $e');
+      log('   Stack trace: $stackTrace');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Toggle Buyer Active Status
+  Future<bool> toggleBuyerActive(String buyerId, bool currentStatus) async {
+    // Get the buyer to find current isVerified status
+    final buyer = buyers.firstWhere((b) => b.id == buyerId);
+    return await updateBuyerStatus(
+      buyerId,
+      !currentStatus,
+      buyer.isVerified,
+    );
+  }
+
+  /// Toggle Buyer Verified Status
+  Future<bool> toggleBuyerVerified(String buyerId, bool currentStatus) async {
+    // Get the buyer to find current isActive status
+    final buyer = buyers.firstWhere((b) => b.id == buyerId);
+    return await updateBuyerStatus(
+      buyerId,
+      buyer.isActive,
+      !currentStatus,
+    );
   }
 
   /// Clear error

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/buyer_management_provider.dart';
@@ -6,7 +8,6 @@ import 'package:wood_service_admin/view/screens/Buyer_management/widgets/buyer_c
 import 'package:wood_service_admin/view/screens/Buyer_management/widgets/buyer_detail_bottom_sheet.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/widgets/buyer_search_filters.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/widgets/buyer_statistics_grid.dart';
-import 'package:wood_service_admin/view/screens/Buyer_management/widgets/edit_buyer_dialog.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/widgets/pagination_widget.dart';
 import 'package:wood_service_admin/view/widgets/custom_appbar.dart';
 
@@ -50,19 +51,61 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
     return filtered;
   }
 
-  void _toggleBlockUser(Buyer buyer, BuyerManagementProvider provider) async {
-    // TODO: Implement API call to block/unblock user
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${buyer.name} block/unblock - API integration pending'),
-        backgroundColor: buyer.isBlocked ? Colors.green : Colors.red,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+  void _updateBuyerStatus(Buyer buyer, bool isActive, bool isVerified) async {
+    final provider = context.read<BuyerManagementProvider>();
+
+    log('🔄 _updateBuyerStatus called');
+    log('   Buyer: ${buyer.name} (${buyer.id})');
+    log('   isActive: $isActive');
+    log('   isVerified: $isVerified');
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
 
-    // Refresh data after update
-    provider.refresh();
+    final success = await provider.updateBuyerStatus(
+      buyer.id,
+      isActive,
+      isVerified,
+    );
+
+    // Hide loading
+    if (mounted) Navigator.pop(context);
+
+    if (success) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${buyer.name} status updated successfully'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+        // Close bottom sheet after successful update
+        Navigator.pop(context);
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              provider.errorMessage ?? 'Failed to update buyer status',
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   void _viewBuyerDetails(Buyer buyer, BuyerManagementProvider provider) {
@@ -72,25 +115,8 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => BuyerDetailBottomSheet(
         buyer: buyer,
-        onBlockToggle: () => _toggleBlockUser(buyer, provider),
-      ),
-    );
-  }
-
-  void _editBuyer(Buyer buyer) {
-    showDialog(
-      context: context,
-      builder: (context) => EditBuyerDialog(
-        buyer: buyer,
-        onSave: (updatedBuyer) {
-          // TODO: Implement API call to update buyer
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Update buyer - API integration pending'),
-              backgroundColor: Colors.blue,
-            ),
-          );
-        },
+        onStatusUpdate: (isActive, isVerified) =>
+            _updateBuyerStatus(buyer, isActive, isVerified),
       ),
     );
   }
@@ -228,8 +254,6 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
               return BuyerCard(
                 buyer: buyer,
                 onTap: () => _viewBuyerDetails(buyer, provider),
-                onBlockToggle: () => _toggleBlockUser(buyer, provider),
-                onEdit: () => _editBuyer(buyer),
               );
             },
           );
