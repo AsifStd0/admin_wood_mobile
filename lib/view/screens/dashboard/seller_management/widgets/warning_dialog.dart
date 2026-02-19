@@ -5,11 +5,7 @@ class WarningDialog extends StatefulWidget {
   final Seller seller;
   final Function(String, String) onIssue;
 
-  const WarningDialog({
-    super.key,
-    required this.seller,
-    required this.onIssue,
-  });
+  const WarningDialog({super.key, required this.seller, required this.onIssue});
 
   @override
   State<WarningDialog> createState() => _WarningDialogState();
@@ -28,7 +24,9 @@ class _WarningDialogState extends State<WarningDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Issue Warning to ${widget.seller.businessName.isNotEmpty ? widget.seller.businessName : widget.seller.name}'),
+      title: Text(
+        'Issue Warning to ${widget.seller.businessName.isNotEmpty ? widget.seller.businessName : widget.seller.name}',
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

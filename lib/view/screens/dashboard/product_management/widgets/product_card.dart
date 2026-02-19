@@ -10,7 +10,7 @@ class ProductCard extends StatelessWidget {
   final VoidCallback onApprove;
   final VoidCallback onReject;
   final VoidCallback onToggleBlock;
-  final VoidCallback onEdit;
+  // final VoidCallback onEdit;
 
   const ProductCard({
     super.key,
@@ -20,7 +20,7 @@ class ProductCard extends StatelessWidget {
     required this.onApprove,
     required this.onReject,
     required this.onToggleBlock,
-    required this.onEdit,
+    // required this.onEdit,
   });
 
   @override
@@ -152,11 +152,7 @@ class ProductCard extends StatelessWidget {
                 : null,
           ),
           child: product.images.isEmpty
-              ? Icon(
-                  Icons.image,
-                  size: 40,
-                  color: Colors.grey[400],
-                )
+              ? Icon(Icons.image, size: 40, color: Colors.grey[400])
               : null,
         ),
       ],
@@ -198,9 +194,7 @@ class ProductCard extends StatelessWidget {
       children: [
         ...List.generate(5, (index) {
           return Icon(
-            index < product.rating.floor()
-                ? Icons.star
-                : Icons.star_border,
+            index < product.rating.floor() ? Icons.star : Icons.star_border,
             size: 14,
             color: Colors.amber,
           );
@@ -208,17 +202,11 @@ class ProductCard extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           '${product.rating}',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         Text(
           ' (${product.reviewCount})',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[500],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[500]),
         ),
       ],
     );
@@ -269,19 +257,17 @@ class ProductCard extends StatelessWidget {
           ),
         ],
         _buildActionButton(
-          product.isBlocked
-              ? Icons.lock_open_outlined
-              : Icons.block_outlined,
+          product.isBlocked ? Icons.lock_open_outlined : Icons.block_outlined,
           product.isBlocked ? 'Unblock' : 'Block',
           product.isBlocked ? Colors.green : Colors.red,
           onToggleBlock,
         ),
-        _buildActionButton(
-          Icons.edit_outlined,
-          'Edit',
-          Colors.blueGrey,
-          onEdit,
-        ),
+        // _buildActionButton(
+        //   Icons.edit_outlined,
+        //   'Edit',
+        //   Colors.blueGrey,
+        //   onEdit,
+        // ),
       ],
     );
   }

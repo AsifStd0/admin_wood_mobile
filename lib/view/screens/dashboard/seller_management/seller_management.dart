@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_management_provider.dart';
@@ -51,17 +53,65 @@ class _SellerManagementScreenState extends State<SellerManagementScreen> {
     return filtered;
   }
 
-  void _updateSellerStatus(Seller seller, String newStatus) async {
-    // TODO: Implement API call to update seller status
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${seller.businessName} status update to $newStatus - API integration pending',
-        ),
-        backgroundColor: Colors.blue,
-      ),
+  void _updateSellerStatus(
+    Seller seller,
+    bool isActive,
+    bool isVerified,
+  ) async {
+    final provider = context.read<SellerManagementProvider>();
+
+    log('🔄 _updateSellerStatus called');
+    log('   Seller: ${seller.businessName} (${seller.id})');
+    log('   isActive: $isActive');
+    log('   isVerified: $isVerified');
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
-    context.read<SellerManagementProvider>().refresh();
+
+    final success = await provider.updateSellerStatus(
+      seller.id,
+      isActive,
+      isVerified,
+    );
+
+    // Hide loading
+    if (mounted) Navigator.pop(context);
+
+    if (success) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${seller.businessName} status updated successfully'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+        // Close bottom sheet after successful update
+        Navigator.pop(context);
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              provider.errorMessage ?? 'Failed to update seller status',
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   void _issueWarning(Seller seller) {
@@ -94,7 +144,8 @@ class _SellerManagementScreenState extends State<SellerManagementScreen> {
       builder: (context) => SellerDetailBottomSheet(
         seller: seller,
         warnings: sellerWarnings,
-        onStatusUpdate: (newStatus) => _updateSellerStatus(seller, newStatus),
+        onStatusUpdate: (isActive, isVerified) =>
+            _updateSellerStatus(seller, isActive, isVerified),
         onIssueWarning: () => _issueWarning(seller),
       ),
     );
@@ -216,8 +267,7 @@ class _SellerManagementScreenState extends State<SellerManagementScreen> {
                 seller: seller,
                 warnings: sellerWarnings,
                 onTap: () => _showSellerDetails(seller, sellerWarnings),
-                onStatusUpdate: (newStatus) =>
-                    _updateSellerStatus(seller, newStatus),
+                onStatusUpdate: null, // Status updates handled in detail sheet
                 onIssueWarning: () => _issueWarning(seller),
               );
             },

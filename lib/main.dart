@@ -8,6 +8,8 @@ import 'package:wood_service_admin/core/locator/service_locator.dart';
 import 'package:wood_service_admin/core/routes/app_routes.dart';
 import 'package:wood_service_admin/core/services/SharedPref.dart';
 import 'package:wood_service_admin/core/services/auth_service.dart';
+import 'package:wood_service_admin/view/Admin_ADS/advertisement_provider.dart';
+import 'package:wood_service_admin/view/New_ADS/new_ads_provider.dart';
 import 'package:wood_service_admin/view/screens/Buyer_management/buyer_management_provider.dart';
 import 'package:wood_service_admin/view/screens/Reviews/reviews_provider.dart';
 import 'package:wood_service_admin/view/screens/dashboard/dashboard_home.dart';
@@ -51,6 +53,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => OrderManagementProvider()),
         ChangeNotifierProvider(create: (_) => ReviewsProvider()),
         ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
+        ChangeNotifierProvider(create: (_) => AdvertisementProvider()),
+        ChangeNotifierProvider(create: (_) => NewAdsProvider()),
         // Add more providers here
       ],
       child: GetMaterialApp(

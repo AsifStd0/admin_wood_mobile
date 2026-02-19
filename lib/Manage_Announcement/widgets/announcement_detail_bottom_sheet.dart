@@ -21,8 +21,9 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
     final typeColor = AnnouncementUtils.getTypeColor(announcement.type);
     final typeIcon = AnnouncementUtils.getTypeIcon(announcement.type);
     final statusColor = AnnouncementUtils.getStatusColor(announcement.status);
-    final priorityColor =
-        AnnouncementUtils.getPriorityColor(announcement.priority);
+    final priorityColor = AnnouncementUtils.getPriorityColor(
+      announcement.priority,
+    );
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -132,10 +133,7 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
               // Message
               Text(
                 'Message',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Container(
@@ -195,10 +193,7 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
               // Recipients List
               Text(
                 'Recipients',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -241,7 +236,8 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
                           Expanded(
                             child: _buildStatItem(
                               'Recipients',
-                              announcement.statistics.totalRecipients.toString(),
+                              announcement.statistics.totalRecipients
+                                  .toString(),
                               Colors.blue,
                             ),
                           ),
@@ -273,78 +269,6 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
               ],
-
-              // Action Buttons
-              Row(
-                children: [
-                  if (announcement.status == 'draft') ...[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          onEdit();
-                          Navigator.pop(context);
-                        },
-                        icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('EDIT'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.blue,
-                          side: const BorderSide(color: Colors.blue),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          onSend();
-                          Navigator.pop(context);
-                        },
-                        icon: const Icon(Icons.send, size: 18),
-                        label: const Text('SEND'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          onEdit();
-                          Navigator.pop(context);
-                        },
-                        icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('EDIT'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.blue,
-                          side: const BorderSide(color: Colors.blue),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        onDelete();
-                        Navigator.pop(context);
-                      },
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('DELETE'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
-                        side: const BorderSide(color: Colors.red),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -390,10 +314,7 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
                 ),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -416,13 +337,7 @@ class AnnouncementDetailBottomSheet extends StatelessWidget {
             color: color,
           ),
         ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
       ],
     );
   }

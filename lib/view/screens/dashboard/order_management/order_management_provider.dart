@@ -31,7 +31,9 @@ class OrderManagementProvider extends ChangeNotifier {
   String get currentStatus => _currentStatus ?? 'total';
   int get currentPage => _currentPage;
 
-  /// Calculate counts from orders list
+  /// Calculate counts from orders list (current page only)
+  /// Note: This calculates from the current page's orders
+  /// For accurate counts, you may need to fetch all orders or use a separate stats API
   OrderCounts get counts {
     final allOrders = orders;
     return OrderCounts(
@@ -39,7 +41,9 @@ class OrderManagementProvider extends ChangeNotifier {
       pending: allOrders.where((o) => o.status == 'pending').length,
       accepted: allOrders.where((o) => o.status == 'accepted').length,
       completed: allOrders.where((o) => o.status == 'completed').length,
-      cancelled: allOrders.where((o) => o.status == 'cancelled').length,
+      cancelled: allOrders
+          .where((o) => o.status == 'cancelled' || o.status == 'rejected')
+          .length,
     );
   }
 
@@ -49,7 +53,12 @@ class OrderManagementProvider extends ChangeNotifier {
     _errorMessage = null;
 
     if (status != null) {
-      _currentStatus = status == 'total' ? null : status;
+      // Handle 'total' status - means no filter (get all orders)
+      if (status == 'total') {
+        _currentStatus = null;
+      } else {
+        _currentStatus = status;
+      }
     }
     if (page != null) _currentPage = page;
 
@@ -99,6 +108,9 @@ class OrderManagementProvider extends ChangeNotifier {
 
   /// Filter by status
   Future<void> filterByStatus(String status) async {
+    if (_currentStatus == status && status == 'total') return;
+    if (_currentStatus == status && status != 'total') return;
+
     await loadOrders(status: status, page: 1);
   }
 

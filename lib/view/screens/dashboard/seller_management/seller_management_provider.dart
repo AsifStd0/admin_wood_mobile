@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/core/enums/loading_state.dart';
 import 'package:wood_service_admin/core/locator/service_locator.dart';
@@ -84,6 +86,74 @@ class SellerManagementProvider extends ChangeNotifier {
   /// Refresh sellers
   Future<void> refresh() async {
     await loadSellerStats();
+  }
+
+  /// Update Seller Status (isActive and isVerified)
+  Future<bool> updateSellerStatus(
+    String sellerId,
+    bool isActive,
+    bool isVerified,
+  ) async {
+    try {
+      log('🔄 updateSellerStatus called');
+      log('   Seller ID: $sellerId');
+      log('   isActive: $isActive');
+      log('   isVerified: $isVerified');
+
+      final updateData = {
+        'isActive': isActive,
+        'isVerified': isVerified,
+      };
+      log('   Update Data: $updateData');
+
+      final success = await _dashboardService.updateUser(
+        sellerId,
+        updateData,
+      );
+
+      log('   API Response: $success');
+
+      if (success) {
+        log('✅ Status updated successfully, refreshing list...');
+        // Refresh the seller list to get updated data
+        await loadSellerStats();
+        log('✅ List refreshed');
+        return true;
+      } else {
+        _errorMessage = 'Failed to update seller status';
+        log('❌ Failed to update seller status');
+        notifyListeners();
+        return false;
+      }
+    } catch (e, stackTrace) {
+      _errorMessage = 'Error updating seller status: ${e.toString()}';
+      log('❌ Error updating seller status: $e');
+      log('   Stack trace: $stackTrace');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Toggle Seller Active Status
+  Future<bool> toggleSellerActive(String sellerId, bool currentStatus) async {
+    // Get the seller to find current isVerified status
+    final seller = sellers.firstWhere((s) => s.id == sellerId);
+    return await updateSellerStatus(
+      sellerId,
+      !currentStatus,
+      seller.isVerified,
+    );
+  }
+
+  /// Toggle Seller Verified Status
+  Future<bool> toggleSellerVerified(String sellerId, bool currentStatus) async {
+    // Get the seller to find current isActive status
+    final seller = sellers.firstWhere((s) => s.id == sellerId);
+    return await updateSellerStatus(
+      sellerId,
+      seller.isActive,
+      !currentStatus,
+    );
   }
 
   /// Clear error

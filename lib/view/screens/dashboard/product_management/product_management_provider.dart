@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/core/enums/loading_state.dart';
 import 'package:wood_service_admin/core/enums/product_type.dart';
@@ -142,11 +144,54 @@ class ProductManagementProvider extends ChangeNotifier {
 
   /// Switch product type
   Future<void> switchProductType(ProductType type) async {
+    if (_productType == type) return; // Already on this type
+
     _productType = type;
+    _currentPage = 1; // Reset to first page when switching
+    _currentStatus = 'total'; // Reset status filter
+
     if (type == ProductType.customize) {
       await loadCustomizeProductStats();
     } else {
       await loadReadyProductStats();
+    }
+  }
+
+  /// Toggle Product Active Status
+  Future<bool> toggleProductStatus(String productId, bool currentStatus) async {
+    try {
+      log('🔄 toggleProductStatus called');
+      log('   Product ID: $productId');
+      log('   Current Status: $currentStatus');
+
+      final newStatus = !currentStatus;
+      log('   New Status: $newStatus');
+
+      final success = await _dashboardService.updateService(
+        productId,
+        {'isActive': newStatus},
+      );
+
+      log('   API Response: $success');
+
+      if (success) {
+        log('✅ Status updated successfully, refreshing list...');
+        // Refresh the product list to get updated data
+        await refresh();
+        log('✅ List refreshed');
+        return true;
+      } else {
+        _errorMessage = 'Failed to update product status';
+        log('❌ Failed to update product status');
+        notifyListeners();
+        return false;
+      }
+    } catch (e, stackTrace) {
+      _errorMessage = 'Error updating product status: ${e.toString()}';
+      log('❌ Error updating product status: $e');
+      log('   Stack trace: $stackTrace');
+      notifyListeners();
+      return false;
     }
   }
 
