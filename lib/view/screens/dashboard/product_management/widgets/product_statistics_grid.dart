@@ -18,8 +18,9 @@ class ProductStatisticsGrid extends StatelessWidget {
     final totalProducts = counts?.total ?? 0;
     final activeProducts = counts?.active ?? 0;
     final inactiveProducts = counts?.inactive ?? 0;
-    final lowStockProducts =
-        products.where((p) => p.stock > 0 && p.stock <= 10).length;
+    final lowStockProducts = products
+        .where((p) => p.stock > 0 && p.stock <= 10)
+        .length;
 
     return GridView.count(
       shrinkWrap: true,
@@ -51,12 +52,21 @@ class ProductStatisticsGrid extends StatelessWidget {
           subtitle: 'Inactive products',
         ),
         _StatCard(
-          title: 'Low Stock',
+          title: 'Low Stock Alert',
           value: lowStockProducts.toString(),
-          icon: Icons.warning_amber,
-          color: Colors.red,
-          subtitle: 'Needs restocking',
+          icon: Icons.inventory,
+          color: Colors.amber.shade700,
+          subtitle: lowStockProducts == 1
+              ? 'Item needs restocking'
+              : 'Items need restocking',
         ),
+        // _StatCard(
+        //   title: 'Low Stock',
+        //   value: lowStockProducts.toString(),
+        //   icon: Icons.warning_amber,
+        //   color: Colors.red,
+        //   subtitle: 'Needs restocking',
+        // ),
       ],
     );
   }

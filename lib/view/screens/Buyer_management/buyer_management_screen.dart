@@ -225,17 +225,17 @@ class _BuyerManagementScreenState extends State<BuyerManagementScreen> {
             color: Colors.black87,
           ),
         ),
-        const Spacer(),
-        PopupMenuButton<String>(
-          onSelected: (value) {
-            // TODO: Implement sort functionality
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'name', child: Text('Sort by Name')),
-            PopupMenuItem(value: 'date', child: Text('Sort by Date')),
-          ],
-          icon: Icon(Icons.sort, color: Colors.grey[600]),
-        ),
+        // const Spacer(),
+        // PopupMenuButton<String>(
+        //   onSelected: (value) {
+        //     // TODO: Implement sort functionality
+        //   },
+        //   itemBuilder: (context) => const [
+        //     PopupMenuItem(value: 'name', child: Text('Sort by Name')),
+        //     PopupMenuItem(value: 'date', child: Text('Sort by Date')),
+        //   ],
+        //   icon: Icon(Icons.sort, color: Colors.grey[600]),
+        // ),
       ],
     );
   }

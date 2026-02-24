@@ -4,10 +4,7 @@ import 'package:wood_service_admin/view/screens/dashboard/seller_management/sell
 class SellerStatisticsGrid extends StatelessWidget {
   final SellerManagementProvider provider;
 
-  const SellerStatisticsGrid({
-    super.key,
-    required this.provider,
-  });
+  const SellerStatisticsGrid({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {

@@ -65,7 +65,8 @@ class _OrderSearchFiltersState extends State<OrderSearchFilters> {
                   controller: _searchController,
                   onChanged: widget.onSearchChanged,
                   decoration: const InputDecoration(
-                    hintText: 'Search orders by ID, buyer, seller, or product...',
+                    hintText:
+                        'Search orders by ID, buyer, seller, or product...',
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(horizontal: 12),
                     hintStyle: TextStyle(fontSize: 14, color: Colors.grey),
@@ -93,64 +94,69 @@ class _OrderSearchFiltersState extends State<OrderSearchFilters> {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    {'label': 'All', 'status': 'total'},
-                    {'label': 'Pending', 'status': 'pending'},
-                    {'label': 'Accepted', 'status': 'accepted'},
-                    {'label': 'In Progress', 'status': 'in-progress'},
-                    {'label': 'Completed', 'status': 'completed'},
-                    {'label': 'Cancelled', 'status': 'cancelled'},
-                    {'label': 'Rejected', 'status': 'rejected'},
-                  ]
-                      .map(
-                        (item) => Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(item['label']!),
-                            selected:
-                                widget.provider.currentStatus == item['status'],
-                            onSelected: (selected) {
-                              if (selected) {
-                                widget.provider.filterByStatus(item['status']!);
-                              }
-                            },
-                            selectedColor: Colors.blue,
-                            labelStyle: TextStyle(
-                              color: widget.provider.currentStatus ==
-                                      item['status']
-                                  ? Colors.white
-                                  : Colors.grey[700],
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                  children:
+                      [
+                            {'label': 'All', 'status': 'total'},
+                            {'label': 'Pending', 'status': 'pending'},
+                            {'label': 'Accepted', 'status': 'accepted'},
+                            {'label': 'In Progress', 'status': 'in-progress'},
+                            {'label': 'Completed', 'status': 'completed'},
+                            {'label': 'Cancelled', 'status': 'cancelled'},
+                            {'label': 'Rejected', 'status': 'rejected'},
+                          ]
+                          .map(
+                            (item) => Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(item['label']!),
+                                selected:
+                                    widget.provider.currentStatus ==
+                                    item['status'],
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    widget.provider.filterByStatus(
+                                      item['status']!,
+                                    );
+                                  }
+                                },
+                                selectedColor: Colors.blue,
+                                labelStyle: TextStyle(
+                                  color:
+                                      widget.provider.currentStatus ==
+                                          item['status']
+                                      ? Colors.white
+                                      : Colors.grey[700],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
+                          )
+                          .toList(),
                 ),
               ),
             ),
 
             // Sort Button
-            PopupMenuButton<String>(
-              onSelected: widget.onSortChanged,
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'date', child: Text('Sort by Date')),
-                PopupMenuItem(value: 'amount', child: Text('Sort by Amount')),
-                PopupMenuItem(value: 'buyer', child: Text('Sort by Buyer')),
-              ],
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.sort, color: Colors.grey, size: 20),
-              ),
-            ),
+            // PopupMenuButton<String>(
+            //   onSelected: widget.onSortChanged,
+            //   itemBuilder: (context) => const [
+            //     PopupMenuItem(value: 'date', child: Text('Sort by Date')),
+            //     PopupMenuItem(value: 'amount', child: Text('Sort by Amount')),
+            //     PopupMenuItem(value: 'buyer', child: Text('Sort by Buyer')),
+            //   ],
+            //   icon: Container(
+            //     padding: const EdgeInsets.all(8),
+            //     decoration: BoxDecoration(
+            //       color: Colors.grey[100],
+            //       borderRadius: BorderRadius.circular(8),
+            //     ),
+            //     child: const Icon(Icons.sort, color: Colors.grey, size: 20),
+            //   ),
+            // ),
           ],
         ),
       ],

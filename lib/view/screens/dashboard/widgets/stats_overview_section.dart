@@ -12,74 +12,90 @@ class StatsOverviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
       child: GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 1.1,
+        childAspectRatio: 1.10,
         children: [
-          _StatCard(
+          _ModernStatCard(
             onClick: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SellerManagementScreen(),
+                  builder: (context) => const SellerManagementScreen(),
                 ),
               );
             },
             title: 'Total Sellers',
             value: stats['activeSellers'].toString(),
-            subtitle: '${stats['pendingSellers']} pending',
-            color: Colors.blue,
+            subtitle: 'Active marketplace sellers',
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.blue.shade500, Colors.blue.shade700],
+            ),
             icon: Icons.store_rounded,
           ),
-          _StatCard(
+          _ModernStatCard(
             onClick: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => BuyerManagementScreen(),
+                  builder: (context) => const BuyerManagementScreen(),
                 ),
               );
             },
             title: 'Total Buyers',
             value: stats['totalBuyers'].toString(),
-            subtitle: 'Marketplace users',
-            color: Colors.purple,
+            subtitle: 'Registered users',
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.purple.shade500, Colors.purple.shade700],
+            ),
             icon: Icons.people_rounded,
           ),
-          _StatCard(
+          _ModernStatCard(
             onClick: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ProductManagementScreen(),
+                  builder: (context) => const ProductManagementScreen(),
                 ),
               );
             },
             title: 'Total Products',
             value: stats['totalProducts'].toString(),
             subtitle: 'Listed items',
-            color: Colors.green,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.teal.shade500, Colors.teal.shade700],
+            ),
             icon: Icons.inventory_2_rounded,
           ),
-          _StatCard(
+          _ModernStatCard(
             onClick: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => OrderManagementScreen(),
+                  builder: (context) => const OrderManagementScreen(),
                 ),
               );
             },
-            title: 'Custom Orders',
-            value: stats['customProducts'].toString(),
-            subtitle: 'Special requests',
-            color: Colors.orange,
-            icon: Icons.design_services_rounded,
+            title: 'Total Orders',
+            value: stats['totalOrders'].toString(),
+            subtitle: 'All time orders',
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.orange.shade500, Colors.orange.shade700],
+            ),
+            icon: Icons.shopping_bag_rounded,
           ),
         ],
       ),
@@ -87,86 +103,177 @@ class StatsOverviewSection extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _ModernStatCard extends StatefulWidget {
   final String title;
   final String value;
   final String subtitle;
-  final Color color;
+  final Gradient gradient;
   final IconData icon;
   final VoidCallback? onClick;
 
-  const _StatCard({
+  const _ModernStatCard({
     required this.title,
     required this.value,
     required this.subtitle,
-    required this.color,
+    required this.gradient,
     required this.icon,
     this.onClick,
   });
 
   @override
+  State<_ModernStatCard> createState() => _ModernStatCardState();
+}
+
+class _ModernStatCardState extends State<_ModernStatCard>
+    with SingleTickerProviderStateMixin {
+  bool _isPressed = false;
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onClick,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-          border: Border.all(color: Colors.grey[100]!),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.only(top: 8),
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: color, size: 22),
-                  ),
-                ],
+      onTapDown: (_) {
+        setState(() => _isPressed = true);
+        _controller.forward();
+      },
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        _controller.reverse();
+        widget.onClick?.call();
+      },
+      onTapCancel: () {
+        setState(() => _isPressed = false);
+        _controller.reverse();
+      },
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: widget.gradient,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(_isPressed ? 0.2 : 0.15),
+                blurRadius: _isPressed ? 20 : 25,
+                offset: Offset(0, _isPressed ? 8 : 12),
+                spreadRadius: _isPressed ? -5 : 0,
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+            ],
+          ),
+          child: Stack(
+            children: [
+              // Decorative circles
+              Positioned(
+                top: -20,
+                right: -20,
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.1),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -30,
+                left: -30,
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.08),
+                  ),
+                ),
+              ),
+              // Content
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.25),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Icon(widget.icon, color: Colors.white, size: 24),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.value,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              height: 1.0,
+                              letterSpacing: -1,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            widget.title,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.white.withOpacity(0.95),
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.1,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.subtitle,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withOpacity(0.8),
+                              fontWeight: FontWeight.w400,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 10, color: Colors.grey[500]),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
