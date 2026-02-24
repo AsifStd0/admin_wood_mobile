@@ -1,62 +1,62 @@
 import 'package:flutter/material.dart';
 
-class ProductTypeSection extends StatelessWidget {
-  final Map<String, dynamic> stats;
+// class ProductTypeSection extends StatelessWidget {
+//   final Map<String, dynamic> stats;
 
-  const ProductTypeSection({super.key, required this.stats});
+//   const ProductTypeSection({super.key, required this.stats});
 
-  @override
-  Widget build(BuildContext context) {
-    final readyProducts = stats['readyProducts'] as int;
-    final customProducts = stats['customProducts'] as int;
-    final total = readyProducts + customProducts;
-    final readyPercentage = total > 0
-        ? ((readyProducts / total) * 100).round()
-        : 0;
-    final customPercentage = total > 0
-        ? ((customProducts / total) * 100).round()
-        : 0;
+//   @override
+//   Widget build(BuildContext context) {
+//     final readyProducts = stats['readyProducts'] as int;
+//     final customProducts = stats['customProducts'] as int;
+//     final total = readyProducts + customProducts;
+//     final readyPercentage = total > 0
+//         ? ((readyProducts / total) * 100).round()
+//         : 0;
+//     final customPercentage = total > 0
+//         ? ((customProducts / total) * 100).round()
+//         : 0;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Product Types',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _ProductTypeCard(
-                  title: 'Ready Products',
-                  count: readyProducts,
-                  color: Colors.blue,
-                  percentage: readyPercentage,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ProductTypeCard(
-                  title: 'Custom Products',
-                  count: customProducts,
-                  color: Colors.orange,
-                  percentage: customPercentage,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+//     return Padding(
+//       padding: const EdgeInsets.symmetric(horizontal: 20),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           const Text(
+//             'Product Types',
+//             style: TextStyle(
+//               fontSize: 18,
+//               fontWeight: FontWeight.bold,
+//               color: Colors.black87,
+//             ),
+//           ),
+//           const SizedBox(height: 10),
+//           Row(
+//             children: [
+//               Expanded(
+//                 child: _ProductTypeCard(
+//                   title: 'Ready Products',
+//                   count: readyProducts,
+//                   color: Colors.blue,
+//                   percentage: readyPercentage,
+//                 ),
+//               ),
+//               const SizedBox(width: 10),
+//               Expanded(
+//                 child: _ProductTypeCard(
+//                   title: 'Custom Products',
+//                   count: customProducts,
+//                   color: Colors.orange,
+//                   percentage: customPercentage,
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 class _ProductTypeCard extends StatelessWidget {
   final String title;

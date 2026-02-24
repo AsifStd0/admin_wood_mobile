@@ -70,72 +70,75 @@ class ProductSearchFilters extends StatelessWidget {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                        {'label': 'All', 'status': 'total'},
-                        {'label': 'Active', 'status': 'active'},
-                        {'label': 'Inactive', 'status': 'inactive'},
-                      ]
-                      .map(
-                        (item) => Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(item['label']!),
-                            selected: provider.currentStatus == item['status'],
-                            onSelected: (selected) {
-                              if (selected) {
-                                provider.filterByStatus(item['status']!);
-                              }
-                            },
-                            selectedColor: Colors.blue,
-                            labelStyle: TextStyle(
-                              color: provider.currentStatus == item['status']
-                                  ? Colors.white
-                                  : Colors.grey[700],
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                  children:
+                      [
+                            {'label': 'All', 'status': 'total'},
+                            {'label': 'Active', 'status': 'active'},
+                            {'label': 'Inactive', 'status': 'inactive'},
+                          ]
+                          .map(
+                            (item) => Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(item['label']!),
+                                selected:
+                                    provider.currentStatus == item['status'],
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    provider.filterByStatus(item['status']!);
+                                  }
+                                },
+                                selectedColor: Colors.blue,
+                                labelStyle: TextStyle(
+                                  color:
+                                      provider.currentStatus == item['status']
+                                      ? Colors.white
+                                      : Colors.grey[700],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
+                          )
+                          .toList(),
                 ),
               ),
             ),
 
-            // Sort Button
-            PopupMenuButton<String>(
-              onSelected: onSortChanged,
-              itemBuilder: (context) => [
-                const PopupMenuItem(value: 'name', child: Text('Sort by Name')),
-                const PopupMenuItem(
-                  value: 'price',
-                  child: Text('Sort by Price'),
-                ),
-                const PopupMenuItem(
-                  value: 'rating',
-                  child: Text('Sort by Rating'),
-                ),
-                const PopupMenuItem(
-                  value: 'stock',
-                  child: Text('Sort by Stock'),
-                ),
-                const PopupMenuItem(
-                  value: 'date',
-                  child: Text('Sort by Date'),
-                ),
-              ],
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(Icons.sort, color: Colors.grey[600], size: 20),
-              ),
-            ),
+            // // Sort Button
+            // PopupMenuButton<String>(
+            //   onSelected: onSortChanged,
+            //   itemBuilder: (context) => [
+            //     const PopupMenuItem(value: 'name', child: Text('Sort by Name')),
+            //     const PopupMenuItem(
+            //       value: 'price',
+            //       child: Text('Sort by Price'),
+            //     ),
+            //     const PopupMenuItem(
+            //       value: 'rating',
+            //       child: Text('Sort by Rating'),
+            //     ),
+            //     const PopupMenuItem(
+            //       value: 'stock',
+            //       child: Text('Sort by Stock'),
+            //     ),
+            //     const PopupMenuItem(
+            //       value: 'date',
+            //       child: Text('Sort by Date'),
+            //     ),
+            //   ],
+            //   icon: Container(
+            //     padding: const EdgeInsets.all(8),
+            //     decoration: BoxDecoration(
+            //       color: Colors.grey[100],
+            //       borderRadius: BorderRadius.circular(8),
+            //     ),
+            //     child: Icon(Icons.sort, color: Colors.grey[600], size: 20),
+            //   ),
+            // ),
           ],
         ),
       ],

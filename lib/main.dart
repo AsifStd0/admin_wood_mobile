@@ -18,6 +18,7 @@ import 'package:wood_service_admin/view/screens/dashboard/product_management/pro
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_management_provider.dart';
 import 'package:wood_service_admin/view/screens/login/login_provider.dart';
 import 'package:wood_service_admin/view/screens/login/login_screen.dart';
+import 'package:wood_service_admin/view/screens/setting/admin_settings_view_model.dart';
 import 'package:wood_service_admin/view_model/dashboard_provider.dart';
 
 void main() async {
@@ -55,6 +56,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
         ChangeNotifierProvider(create: (_) => AdvertisementProvider()),
         ChangeNotifierProvider(create: (_) => NewAdsProvider()),
+        ChangeNotifierProvider(create: (_) => AdminSettingsViewModel()),
         // Add more providers here
       ],
       child: GetMaterialApp(

@@ -506,23 +506,23 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen> {
               ),
             ),
 
-            // Sort Button
-            PopupMenuButton<String>(
-              onSelected: (value) => setState(() => _sortBy = value),
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 'date', child: Text('Sort by Date')),
-                PopupMenuItem(value: 'amount', child: Text('Sort by Amount')),
-                PopupMenuItem(value: 'user', child: Text('Sort by User')),
-              ],
-              icon: Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(Icons.sort, color: Colors.grey[600], size: 20),
-              ),
-            ),
+            // // Sort Button
+            // PopupMenuButton<String>(
+            //   onSelected: (value) => setState(() => _sortBy = value),
+            //   itemBuilder: (context) => [
+            //     PopupMenuItem(value: 'date', child: Text('Sort by Date')),
+            //     PopupMenuItem(value: 'amount', child: Text('Sort by Amount')),
+            //     PopupMenuItem(value: 'user', child: Text('Sort by User')),
+            //   ],
+            //   icon: Container(
+            //     padding: EdgeInsets.all(8),
+            //     decoration: BoxDecoration(
+            //       color: Colors.grey[100],
+            //       borderRadius: BorderRadius.circular(8),
+            //     ),
+            //     child: Icon(Icons.sort, color: Colors.grey[600], size: 20),
+            //   ),
+            // ),
           ],
         ),
       ],
