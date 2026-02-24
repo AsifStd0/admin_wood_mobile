@@ -50,7 +50,6 @@ class AppStrings {
   static const String products = 'Products';
   static const String orders = 'Orders';
   static const String payments = 'Payments';
-  static const String settings = 'Settings';
   static const String notifications = 'Notifications';
 
   // Dashboard
@@ -128,6 +127,9 @@ class AppStrings {
   static const String paymentRetried = 'Payment retried successfully';
 
   // Settings
+  static const String settings = 'Settings';
+  static const String adminSettings = 'Admin Settings';
+  static const String generalSettings = 'General Settings';
   static const String commissionRate = 'Commission Rate';
   static const String currency = 'Currency';
   static const String adminEmail = 'Admin Email';
@@ -135,12 +137,28 @@ class AppStrings {
   static const String platformName = 'Platform Name';
   static const String platformDescription = 'Platform Description';
   static const String supportPhone = 'Support Phone';
+  static const String changePassword = 'Change Password';
+  static const String currentPassword = 'Current Password';
+  static const String newPassword = 'New Password';
+  static const String confirmNewPassword = 'Confirm New Password';
+  static const String updatePassword = 'Update Password';
+  static const String passwordUpdated = 'Password updated successfully';
+  static const String lastChanged = 'Last changed';
+  static const String daysAgo = 'days ago';
+  static const String saveSettings = 'Save Settings';
+  static const String resetToDefaults = 'Reset to Defaults';
+  static const String settingsSaved = 'Settings saved successfully';
+  static const String settingsReset = 'Settings reset to defaults';
+  static const String resetConfirmTitle = 'Reset to Defaults?';
+  static const String resetConfirmMessage =
+      'This will reset all settings to default values.';
 
   // Messages
   static const String noDataFound = 'No data found';
   static const String somethingWentWrong = 'Something went wrong';
   static const String tryAgain = 'Please try again';
-  static const String networkError = 'Network error. Please check your connection';
+  static const String networkError =
+      'Network error. Please check your connection';
   static const String operationSuccessful = 'Operation completed successfully';
   static const String operationFailed = 'Operation failed';
   static const String areYouSure = 'Are you sure?';
