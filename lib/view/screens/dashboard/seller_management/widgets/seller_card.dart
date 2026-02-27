@@ -47,21 +47,21 @@ class SellerCard extends StatelessWidget {
                     CircleAvatar(
                       backgroundColor: Colors.blue[100],
                       radius: 24,
-                      child: seller.profileImage != null
+                      child: seller.shopLogo != null
                           ? ClipOval(
                               child: Image.network(
-                                seller.profileImage!,
+                                seller.shopLogo!,
                                 width: 48,
                                 height: 48,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
                                     Text(
-                                  seller.name[0].toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                      seller.name[0].toUpperCase(),
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                               ),
                             )
                           : Text(
@@ -185,14 +185,8 @@ class SellerCard extends StatelessWidget {
                 // Stats
                 Row(
                   children: [
-                    _SellerStat(
-                      label: 'Email',
-                      value: seller.email,
-                    ),
-                    _SellerStat(
-                      label: 'Phone',
-                      value: seller.phone,
-                    ),
+                    _SellerStat(label: 'Email', value: seller.email),
+                    _SellerStat(label: 'Phone', value: seller.phone),
                     _SellerStat(
                       label: 'Documents',
                       value: seller.documents.length.toString(),
@@ -238,10 +232,7 @@ class _SellerStat extends StatelessWidget {
   final String label;
   final String value;
 
-  const _SellerStat({
-    required this.label,
-    required this.value,
-  });
+  const _SellerStat({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -250,17 +241,11 @@ class _SellerStat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, color: Colors.grey[600]),
-          ),
+          Text(label, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
         ],
       ),
     );

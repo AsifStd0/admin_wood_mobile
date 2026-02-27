@@ -357,28 +357,28 @@ class _BuyerDetailBottomSheetState extends State<BuyerDetailBottomSheet> {
                 value: widget.buyer.id,
                 icon: Icons.info_outline,
               ),
-              const SizedBox(height: 24),
+              // const SizedBox(height: 24),
 
-              // Action Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.message, size: 16),
-                      label: const Text('MESSAGE'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // // Action Buttons
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       child: ElevatedButton.icon(
+              //         onPressed: () => Navigator.pop(context),
+              //         icon: const Icon(Icons.message, size: 16),
+              //         label: const Text('MESSAGE'),
+              //         style: ElevatedButton.styleFrom(
+              //           backgroundColor: Colors.blue,
+              //           foregroundColor: Colors.white,
+              //           padding: const EdgeInsets.symmetric(vertical: 12),
+              //           shape: RoundedRectangleBorder(
+              //             borderRadius: BorderRadius.circular(10),
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(context),

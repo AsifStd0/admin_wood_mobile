@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide OrientationBuilder;
 
 import 'orientation_utils.dart';
 import 'responsive_builder.dart' hide OrientationResponsiveBuilder;
+import 'responsive_constants.dart';
 import 'responsive_utils.dart';
 import 'responsive_utils_data.dart' hide ResponsiveNumExtension;
 import 'responsive_values.dart';
@@ -601,7 +602,100 @@ class ExampleResponsiveScreen extends StatelessWidget {
 }
 
 // ============================================
-// 11. QUICK REFERENCE
+// 11. APP RESPONSIVE CONSTANTS (App-Wide Usage)
+// ============================================
+
+Widget exampleAppResponsiveConstants(BuildContext context) {
+  return Column(
+    children: [
+      // Font Sizes
+      Text(
+        'Heading 1',
+        style: TextStyle(
+          fontSize: AppResponsive.fontSize(context, AppFontSize.h1),
+        ),
+      ),
+      Text(
+        'Body Text',
+        style: TextStyle(
+          fontSize: AppResponsive.fontSize(context, AppFontSize.bodyLarge),
+        ),
+      ),
+
+      // Padding
+      Container(
+        padding: AppResponsive.padding(context, AppPadding.medium),
+        child: Text('Container with responsive padding'),
+      ),
+
+      // Margin
+      Container(
+        margin: AppResponsive.margin(context, AppMargin.large),
+        child: Text('Container with responsive margin'),
+      ),
+
+      // Spacing (for SizedBox)
+      SizedBox(height: AppResponsive.spacing(context, AppSpacing.large)),
+
+      // Border Radius
+      Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+            AppResponsive.radius(context, AppRadius.medium),
+          ),
+        ),
+        child: Text('Rounded Container'),
+      ),
+
+      // Icon Size
+      Icon(
+        Icons.home,
+        size: AppResponsive.iconSize(context, AppIconSize.medium),
+      ),
+
+      // Button Height
+      SizedBox(
+        height: AppResponsive.buttonHeight(context, AppButtonHeight.medium),
+        child: ElevatedButton(onPressed: () {}, child: Text('Button')),
+      ),
+
+      // Container Max Width
+      Container(
+        constraints: BoxConstraints(
+          maxWidth: AppResponsive.containerMaxWidth(context),
+        ),
+        child: Text('Centered Container'),
+      ),
+
+      // Custom Font Size
+      Text(
+        'Custom Size',
+        style: TextStyle(
+          fontSize: AppResponsive.fontSizeCustom(
+            context,
+            mobile: 14,
+            tablet: 16,
+            desktop: 18,
+          ),
+        ),
+      ),
+
+      // Custom Padding
+      Container(
+        padding: AppResponsive.paddingCustom(
+          context,
+          all: 16,
+          tablet: 24,
+          desktop: 32,
+        ),
+        child: Text('Custom Padding'),
+      ),
+    ],
+  );
+}
+
+// ============================================
+// 12. QUICK REFERENCE
 // ============================================
 
 /*
@@ -645,4 +739,13 @@ QUICK REFERENCE GUIDE:
    - 50.w(context) - Width percentage
    - 30.h(context) - Height percentage
    - 12.r(context) - Border radius
+
+9. App-Wide Responsive Constants (Recommended):
+   - AppResponsive.fontSize(context, AppFontSize.h1)
+   - AppResponsive.padding(context, AppPadding.medium)
+   - AppResponsive.spacing(context, AppSpacing.large)
+   - AppResponsive.radius(context, AppRadius.medium)
+   - AppResponsive.iconSize(context, AppIconSize.medium)
+   - AppResponsive.buttonHeight(context, AppButtonHeight.medium)
+   - AppResponsive.containerMaxWidth(context)
 */

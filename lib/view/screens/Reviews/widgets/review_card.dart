@@ -53,14 +53,19 @@ class ReviewCard extends StatelessWidget {
                     CircleAvatar(
                       backgroundColor: Colors.blue[100],
                       radius: 24,
-                      child: Text(
-                        review.buyerName[0].toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue,
-                        ),
-                      ),
+                      child:
+                          // Image.network(review.images),
+                          review.images.isNotEmpty
+                          ? Image.network(review.images[0])
+                          : Text(review.buyerName[0].toUpperCase()),
+                      //  Text(
+                      //   review.buyerName[0].toUpperCase(),
+                      //   style: const TextStyle(
+                      //     fontSize: 18,
+                      //     fontWeight: FontWeight.bold,
+                      //     color: Colors.blue,
+                      //   ),
+                      // ),
                     ),
                     const SizedBox(width: 12),
                     // Buyer Info
@@ -147,8 +152,11 @@ class ReviewCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.shopping_bag_outlined,
-                          size: 16, color: Colors.grey[600]),
+                      Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 16,
+                        color: Colors.grey[600],
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -195,10 +203,7 @@ class ReviewCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       ReviewUtils.getRelativeTime(review.createdAt),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                     const Spacer(),
                     // Seller Info
@@ -206,10 +211,7 @@ class ReviewCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       review.sellerName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
                 ),

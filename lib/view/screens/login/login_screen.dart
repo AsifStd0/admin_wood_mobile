@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service_admin/Responsive/responsive_constants.dart';
+import 'package:wood_service_admin/Responsive/responsive_utils.dart';
 import 'package:wood_service_admin/core/constants/app_strings.dart';
 import 'package:wood_service_admin/core/theme/app_color.dart';
-import 'package:wood_service_admin/core/utils/responsive_utils.dart';
 import 'package:wood_service_admin/view/screens/login/login_provider.dart';
 import 'package:wood_service_admin/view/widgets/custom_button.dart';
 import 'package:wood_service_admin/view/widgets/custom_textfield.dart';
@@ -31,33 +32,65 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         child: Center(
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: AppResponsive.paddingCustom(
+                context,
+                all: 20,
+                tablet: 24,
+                desktop: 32,
+              ),
               child: Consumer<LoginProvider>(
                 builder: (context, loginProvider, child) {
-                  return Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: AppResponsive.containerMaxWidth(context),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Logo & Title
-                          _buildHeader(loginProvider),
-                          const SizedBox(height: 32),
+                    child: Card(
+                      elevation: 8,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppResponsive.radius(context, AppRadius.large),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: AppResponsive.paddingCustom(
+                          context,
+                          all: 24,
+                          tablet: 32,
+                          desktop: 40,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Logo & Title
+                            _buildHeader(context, loginProvider),
+                            SizedBox(
+                              height: AppResponsive.spacing(
+                                context,
+                                AppSpacing.large,
+                              ),
+                            ),
 
-                          // Login Form
-                          _buildLoginForm(loginProvider),
-                          const SizedBox(height: 20),
+                            // Login Form
+                            _buildLoginForm(context, loginProvider),
+                            SizedBox(
+                              height: AppResponsive.spacing(
+                                context,
+                                AppSpacing.medium,
+                              ),
+                            ),
 
-                          // Remember Me & Forgot Password
-                          _buildForgotPassword(),
-                          const SizedBox(height: 24),
+                            // Remember Me & Forgot Password
+                            _buildForgotPassword(context),
+                            SizedBox(
+                              height: AppResponsive.spacing(
+                                context,
+                                AppSpacing.large,
+                              ),
+                            ),
 
-                          _buildLoginButton(loginProvider),
-                        ],
+                            _buildLoginButton(context, loginProvider),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -70,13 +103,23 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     );
   }
 
-  Widget _buildHeader(LoginProvider loginProvider) {
+  Widget _buildHeader(BuildContext context, LoginProvider loginProvider) {
     return Column(
       children: [
         // Logo Circle
         Container(
-          width: 70,
-          height: 70,
+          width: ResponsiveUtils.responsiveValue(
+            context,
+            mobile: 70.0,
+            tablet: 80.0,
+            desktop: 90.0,
+          ),
+          height: ResponsiveUtils.responsiveValue(
+            context,
+            mobile: 70.0,
+            tablet: 80.0,
+            desktop: 90.0,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -90,23 +133,26 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           ),
           child: Icon(
             Icons.admin_panel_settings_rounded,
-            size: 32,
+            size: AppResponsive.iconSize(context, AppIconSize.large),
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: AppResponsive.spacing(context, AppSpacing.medium)),
         Text(
           'Welcome Back',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: AppResponsive.fontSize(context, AppFontSize.h2),
             fontWeight: FontWeight.w700,
             color: Colors.grey[800],
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: AppResponsive.spacing(context, AppSpacing.small)),
         Text(
           'Admin Portal Access',
-          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+          style: TextStyle(
+            fontSize: AppResponsive.fontSize(context, AppFontSize.bodyMedium),
+            color: Colors.grey[600],
+          ),
         ),
       ],
     );
@@ -237,7 +283,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   //     );
   //   }
 
-  Widget _buildLoginForm(LoginProvider loginProvider) {
+  Widget _buildLoginForm(BuildContext context, LoginProvider loginProvider) {
     return Form(
       key: loginProvider.formKey,
       child: Column(
@@ -248,9 +294,13 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             textFieldType: TextFieldType.email,
             textInputType: TextInputType.emailAddress,
             hintText: AppStrings.emailAddress,
-            prefixIcon: Icon(Icons.email_outlined, color: Colors.grey[600]),
+            prefixIcon: Icon(
+              Icons.email_outlined,
+              color: Colors.grey[600],
+              size: AppResponsive.iconSize(context, AppIconSize.medium),
+            ),
           ),
-          SizedBox(height: 3.h),
+          SizedBox(height: AppResponsive.spacing(context, AppSpacing.small)),
 
           // Password Field
           CustomTextFormField(
@@ -258,13 +308,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             textFieldType: TextFieldType.password,
             obscureText: loginProvider.obscurePassword,
             hintText: AppStrings.password,
-            prefixIcon: Icon(Icons.lock_outlined, color: Colors.grey[600]),
+            prefixIcon: Icon(
+              Icons.lock_outlined,
+              color: Colors.grey[600],
+              size: AppResponsive.iconSize(context, AppIconSize.medium),
+            ),
             suffixIcon: IconButton(
               icon: Icon(
                 loginProvider.obscurePassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
                 color: Colors.grey[600],
+                size: AppResponsive.iconSize(context, AppIconSize.medium),
               ),
               onPressed: loginProvider.togglePasswordVisibility,
             ),
@@ -274,7 +329,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     );
   }
 
-  Widget _buildForgotPassword() {
+  Widget _buildForgotPassword(BuildContext context) {
     return Align(
       alignment: Alignment.centerRight,
       child: TextButton(
@@ -284,7 +339,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         child: Text(
           AppStrings.forgotPassword,
           style: TextStyle(
-            fontSize: 14.sp,
+            fontSize: AppResponsive.fontSize(context, AppFontSize.bodyMedium),
             color: AppColors.bluePrimary,
             fontWeight: FontWeight.w500,
           ),
@@ -293,10 +348,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     );
   }
 
-  Widget _buildLoginButton(LoginProvider loginProvider) {
+  Widget _buildLoginButton(BuildContext context, LoginProvider loginProvider) {
     return loginProvider.isLoading
         ? SizedBox(
-            height: 50.h,
+            height: AppResponsive.buttonHeight(context, AppButtonHeight.medium),
             child: Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -315,6 +370,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   SnackBar(
                     content: Text(
                       loginProvider.errorMessage ?? AppStrings.loginFailed,
+                      style: TextStyle(
+                        fontSize: AppResponsive.fontSize(
+                          context,
+                          AppFontSize.bodyMedium,
+                        ),
+                      ),
                     ),
                     backgroundColor: Colors.red,
                     behavior: SnackBarBehavior.floating,

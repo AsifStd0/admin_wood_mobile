@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wood_service_admin/core/theme/app_color.dart';
+import 'package:wood_service_admin/Responsive/responsive_constants.dart';
+import 'package:wood_service_admin/Responsive/responsive_utils.dart';
 import 'package:wood_service_admin/view/widgets/custom_button.dart';
 import 'package:wood_service_admin/view/widgets/custom_textfield.dart';
 
@@ -24,53 +26,77 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: Colors.grey[700]),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: Colors.grey[700],
+            size: AppResponsive.iconSize(context, AppIconSize.medium),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: [
-                // Header Section
-                _buildHeader(),
-                const SizedBox(height: 48),
+        child: Center(
+          child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: AppResponsive.containerMaxWidth(context),
+              ),
+              child: Padding(
+                padding: AppResponsive.paddingCustom(
+                  context,
+                  all: 24,
+                  tablet: 32,
+                  desktop: 40,
+                ),
+                child: Column(
+                  children: [
+                    // Header Section
+                    _buildHeader(context),
+                    SizedBox(
+                      height: AppResponsive.spacing(
+                        context,
+                        AppSpacing.extraLarge,
+                      ),
+                    ),
 
-                if (!_emailSent) ...[
-                  // Reset Form
-                  // _buildResetForm(),
-                  CustomTextFormField(
-                    textInputType: TextInputType.emailAddress,
-                    onChanged: (_) {},
-                    hintText: 'Email Address',
-                    prefixIcon: Icon(Icons.email),
-                  ),
+                    if (!_emailSent) ...[
+                      // Reset Form
+                      CustomTextFormField(
+                        textInputType: TextInputType.emailAddress,
+                        onChanged: (_) {},
+                        hintText: 'Email Address',
+                        prefixIcon: Icon(
+                          Icons.email,
+                          size: AppResponsive.iconSize(
+                            context,
+                            AppIconSize.medium,
+                          ),
+                        ),
+                      ),
 
-                  const SizedBox(height: 44),
+                      SizedBox(
+                        height: AppResponsive.spacing(
+                          context,
+                          AppSpacing.extraLarge,
+                        ),
+                      ),
 
-                  // Send Button
-                  // _buildSendButton(),
-                  // Send Button
-                  CustomButtonUtils.login(
-                    width: double.infinity,
-                    backgroundColor: AppColors.bluePrimary,
-
-                    onPressed: () {
-                      _handleResetPassword();
-                      // Navigator.pushReplacement(
-                      //   context,
-                      //   MaterialPageRoute(builder: (context) => DashboardScreen()),
-                      // );
-                    },
-                    title: 'Send Reset Link',
-                  ),
-                ] else ...[
-                  // Success Message
-                  _buildSuccessMessage(),
-                ],
-              ],
+                      // Send Button
+                      CustomButtonUtils.login(
+                        width: double.infinity,
+                        backgroundColor: AppColors.bluePrimary,
+                        onPressed: () {
+                          _handleResetPassword();
+                        },
+                        title: 'Send Reset Link',
+                      ),
+                    ] else ...[
+                      // Success Message
+                      _buildSuccessMessage(context),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -78,80 +104,136 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
         // Icon
         Container(
-          width: 80,
-          height: 80,
+          width: ResponsiveUtils.responsiveValue(
+            context,
+            mobile: 80.0,
+            tablet: 90.0,
+            desktop: 100.0,
+          ),
+          height: ResponsiveUtils.responsiveValue(
+            context,
+            mobile: 80.0,
+            tablet: 90.0,
+            desktop: 100.0,
+          ),
           decoration: BoxDecoration(
             color: Colors.orange.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.lock_reset_rounded, size: 40, color: Colors.orange),
+          child: Icon(
+            Icons.lock_reset_rounded,
+            size: AppResponsive.iconSize(context, AppIconSize.extraLarge),
+            color: Colors.orange,
+          ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(
+          height: AppResponsive.spacing(context, AppSpacing.large),
+        ),
         Text(
           'Forgot Password?',
           style: TextStyle(
-            fontSize: 28,
+            fontSize: AppResponsive.fontSize(context, AppFontSize.h1),
             fontWeight: FontWeight.bold,
             color: Colors.grey[800],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(
+          height: AppResponsive.spacing(context, AppSpacing.medium),
+        ),
         Text(
           _emailSent
               ? 'Check your email for reset instructions'
               : 'Enter your email and we\'ll send you reset instructions',
-          style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+          style: TextStyle(
+            fontSize: AppResponsive.fontSize(context, AppFontSize.bodyLarge),
+            color: Colors.grey[600],
+          ),
           textAlign: TextAlign.center,
         ),
       ],
     );
   }
 
-  Widget _buildSuccessMessage() {
+  Widget _buildSuccessMessage(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: AppResponsive.paddingCustom(
+        context,
+        all: 24,
+        tablet: 28,
+        desktop: 32,
+      ),
       decoration: BoxDecoration(
         color: Colors.green.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(
+          AppResponsive.radius(context, AppRadius.large),
+        ),
         border: Border.all(color: Colors.green.withOpacity(0.3)),
       ),
       child: Column(
         children: [
-          Icon(Icons.check_circle_rounded, size: 48, color: Colors.green),
-          const SizedBox(height: 16),
+          Icon(
+            Icons.check_circle_rounded,
+            size: AppResponsive.iconSize(context, AppIconSize.extraLarge),
+            color: Colors.green,
+          ),
+          SizedBox(
+            height: AppResponsive.spacing(context, AppSpacing.medium),
+          ),
           Text(
             'Reset Link Sent!',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: AppResponsive.fontSize(context, AppFontSize.h4),
               fontWeight: FontWeight.bold,
               color: Colors.green[800],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(
+            height: AppResponsive.spacing(context, AppSpacing.small),
+          ),
           Text(
             'We\'ve sent a password reset link to your email address. Please check your inbox.',
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            style: TextStyle(
+              fontSize: AppResponsive.fontSize(context, AppFontSize.bodyMedium),
+              color: Colors.grey[600],
+            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 20),
+          SizedBox(
+            height: AppResponsive.spacing(context, AppSpacing.medium),
+          ),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () => Navigator.pop(context),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.green,
-                side: BorderSide(color: Colors.green),
+                side: const BorderSide(color: Colors.green),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(
+                    AppResponsive.radius(context, AppRadius.medium),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: EdgeInsets.symmetric(
+                  vertical: AppResponsive.spacing(
+                    context,
+                    AppSpacing.medium,
+                  ),
+                ),
               ),
-              child: const Text('Back to Login'),
+              child: Text(
+                'Back to Login',
+                style: TextStyle(
+                  fontSize: AppResponsive.fontSize(
+                    context,
+                    AppFontSize.button,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
