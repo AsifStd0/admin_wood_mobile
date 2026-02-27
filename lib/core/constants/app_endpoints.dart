@@ -2,7 +2,7 @@
 class AppEndpoints {
   AppEndpoints._();
 
-  // Base URL - Update this with your actual API base URL
+  // Base URL — Wood Service Backend (e.g. stats: http://3.27.171.3/api/admin/stats)
   static const String baseUrl = 'http://3.27.171.3/api';
 
   // Auth Endpoints

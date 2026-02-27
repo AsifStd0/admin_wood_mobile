@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service_admin/Responsive/responsive_constants.dart';
+import 'package:wood_service_admin/Responsive/responsive_utils.dart';
 import 'package:wood_service_admin/core/constants/app_strings.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/announcements_section.dart';
 import 'package:wood_service_admin/view/screens/dashboard/widgets/platform_ads_section.dart';
@@ -77,50 +79,79 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
           if (provider.errorMessage != null &&
               provider.dashboardStats == null) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.error_outline_rounded,
-                      size: 64,
-                      color: Colors.red.shade400,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    provider.errorMessage ?? 'Error loading dashboard',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade700,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
-                    onPressed: () => provider.refresh(),
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(AppStrings.retry),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF667EEA),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 14,
+              child: Padding(
+                padding: AppResponsive.paddingCustom(
+                  context,
+                  all: 24,
+                  tablet: 32,
+                  desktop: 40,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: AppResponsive.padding(context, AppPadding.large),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        shape: BoxShape.circle,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      child: Icon(
+                        Icons.error_outline_rounded,
+                        size: AppResponsive.iconSize(
+                          context,
+                          AppIconSize.extraLarge,
+                        ),
+                        color: Colors.red.shade400,
                       ),
-                      elevation: 2,
                     ),
-                  ),
-                ],
+                    SizedBox(
+                      height: AppResponsive.spacing(context, AppSpacing.large),
+                    ),
+                    Text(
+                      provider.errorMessage ?? 'Error loading dashboard',
+                      style: TextStyle(
+                        fontSize: AppResponsive.fontSize(
+                          context,
+                          AppFontSize.bodyLarge,
+                        ),
+                        color: Colors.grey.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(
+                      height: AppResponsive.spacing(context, AppSpacing.large),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: () => provider.refresh(),
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        size: AppResponsive.iconSize(
+                          context,
+                          AppIconSize.medium,
+                        ),
+                      ),
+                      label: Text(AppStrings.retry),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF667EEA),
+                        foregroundColor: Colors.white,
+                        padding: AppResponsive.paddingCustom(
+                          context,
+                          horizontal: 24,
+                          vertical: 14,
+                          tablet: 16,
+                          desktop: 18,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppResponsive.radius(context, AppRadius.medium),
+                          ),
+                        ),
+                        elevation: 2,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -140,42 +171,87 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
                   pinned: true,
                   backgroundColor: Colors.white,
                   elevation: 0,
-                  toolbarHeight: 40,
+                  toolbarHeight: ResponsiveUtils.responsiveValue(
+                    context,
+                    mobile: 56.0,
+                    tablet: 60.0,
+                    desktop: 64.0,
+                  ),
                   title: Text(
                     AppStrings.dashboard,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: AppResponsive.fontSize(context, AppFontSize.h2),
                       fontWeight: FontWeight.bold,
                       color: Colors.grey.shade900,
                       letterSpacing: -0.5,
                     ),
                   ),
                   centerTitle: false,
-                  titleSpacing: 20,
+                  titleSpacing: AppResponsive.spacing(
+                    context,
+                    AppSpacing.medium,
+                  ),
                 ),
                 SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Stats Overview Section
-                      StatsOverviewSection(stats: stats),
-                      const SizedBox(height: 8),
-                      // Revenue Overview Section
-                      TodayOverviewSection(stats: stats),
-                      const SizedBox(height: 8),
-                      // Recent Activity Section
-                      RecentActivitySection(provider: provider),
-                      const SizedBox(height: 8),
-                      // Platform Ads Section
-                      const PlatformAdsSection(),
-                      const SizedBox(height: 8),
-                      // Announcements Section
-                      const AnnouncementsSection(),
-                      const SizedBox(height: 8),
-                      // Quick Actions Card
-                      const QuickActionsCard(),
-                      const SizedBox(height: 24), // Bottom padding
-                    ],
+                  child: Padding(
+                    padding: AppResponsive.paddingCustom(
+                      context,
+                      horizontal: 0,
+                      vertical: 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Stats Overview Section
+                        StatsOverviewSection(stats: stats),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.small,
+                          ),
+                        ),
+                        // Revenue Overview Section
+                        TodayOverviewSection(stats: stats),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.small,
+                          ),
+                        ),
+                        // Recent Activity Section
+                        RecentActivitySection(provider: provider),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.small,
+                          ),
+                        ),
+                        // Platform Ads Section
+                        const PlatformAdsSection(),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.small,
+                          ),
+                        ),
+                        // Announcements Section
+                        const AnnouncementsSection(),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.small,
+                          ),
+                        ),
+                        // Quick Actions Card
+                        const QuickActionsCard(),
+                        SizedBox(
+                          height: AppResponsive.spacing(
+                            context,
+                            AppSpacing.large,
+                          ),
+                        ), // Bottom padding
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -1,6 +1,14 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:wood_service_admin/core/constants/app_endpoints.dart';
+import 'package:wood_service_admin/core/services/SharedPref.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/seller_model.dart';
 import 'package:wood_service_admin/view/screens/dashboard/seller_management/widgets/seller_utils.dart';
 
@@ -163,10 +171,10 @@ class _SellerDetailBottomSheetState extends State<SellerDetailBottomSheet> {
                   CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.blue[100],
-                    child: widget.seller.profileImage != null
+                    child: widget.seller.shopLogo != null
                         ? ClipOval(
                             child: Image.network(
-                              widget.seller.profileImage!,
+                              widget.seller.shopLogo ?? '',
                               width: 48,
                               height: 48,
                               fit: BoxFit.cover,
@@ -462,10 +470,203 @@ class _InfoItem extends StatelessWidget {
   }
 }
 
-class _DocumentItem extends StatelessWidget {
+class _DocumentItem extends StatefulWidget {
   final String docUrl;
 
   const _DocumentItem({required this.docUrl});
+
+  @override
+  State<_DocumentItem> createState() => _DocumentItemState();
+}
+
+class _DocumentItemState extends State<_DocumentItem> {
+  bool _isDownloading = false;
+
+  /// Builds full URL for document (handles relative paths and localhost from API).
+  static String _fullDocumentUrl(String docUrl) {
+    final apiOrigin = Uri.parse(AppEndpoints.baseUrl).origin;
+    if (docUrl.startsWith('http://') || docUrl.startsWith('https://')) {
+      final uri = Uri.parse(docUrl);
+      // If backend returns localhost, use API origin so it works from device/emulator
+      if (uri.host == 'localhost' || uri.host == '127.0.0.1') {
+        final path = uri.path.isEmpty ? '/' : uri.path;
+        final pathQuery = uri.query.isEmpty ? path : '$path?${uri.query}';
+        return '$apiOrigin$pathQuery';
+      }
+      return docUrl;
+    }
+    return docUrl.startsWith('/') ? '$apiOrigin$docUrl' : '$apiOrigin/$docUrl';
+  }
+
+  Future<void> _viewDocument() async {
+    final url = _fullDocumentUrl(widget.docUrl);
+    final uri = Uri.parse(url);
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      log('View document error: $e');
+      if (!mounted) return;
+      // url_launcher not implemented or launch failed: show dialog with copy link
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Open document'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Opening in browser is not available on this device. You can copy the link and open it in your browser.',
+                  style: TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                SelectableText(url, style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: url));
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Link copied to clipboard'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy, size: 18),
+              label: const Text('Copy link'),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  Future<void> _downloadDocument() async {
+    if (_isDownloading) return;
+
+    final fileName = widget.docUrl.split('/').last;
+    if (fileName.isEmpty) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Download document'),
+        content: const SingleChildScrollView(
+          child: Text(
+            'This document will be saved to your device and you can share or open it from the share sheet. Continue?',
+            style: TextStyle(fontSize: 14),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.download, size: 18),
+            label: const Text('Download'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDownloading = true);
+
+    final url = _fullDocumentUrl(widget.docUrl);
+    final uri = Uri.parse(url);
+
+    try {
+      final token = SharedPrefService.getToken();
+      final response = await http.get(
+        uri,
+        headers: token != null && token.isNotEmpty
+            ? {'Authorization': 'Bearer $token'}
+            : null,
+      );
+
+      if (!mounted) return;
+      setState(() => _isDownloading = false);
+
+      if (response.statusCode != 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Download failed (${response.statusCode})'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final dir = await getApplicationDocumentsDirectory();
+      final safeName = fileName.replaceAll(RegExp(r'[^\w\.\-]'), '_');
+      final file = File('${dir.path}/$safeName');
+      await file.writeAsBytes(response.bodyBytes);
+
+      final xFile = XFile(file.path);
+      await Share.shareXFiles(
+        [xFile],
+        text: 'Document: $safeName',
+        subject: safeName,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Saved and shared: $safeName')),
+              ],
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } on SocketException catch (e) {
+      log('Download document error: $e');
+      if (mounted) _showDownloadConnectionError();
+    } on http.ClientException catch (e) {
+      log('Download document error: $e');
+      if (mounted) _showDownloadConnectionError();
+    } catch (e) {
+      log('Download document error: $e');
+      if (mounted) {
+        setState(() => _isDownloading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Download failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showDownloadConnectionError() {
+    setState(() => _isDownloading = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Document server is not reachable. If the link uses localhost, ensure the server is running and reachable from this device.',
+        ),
+        backgroundColor: Colors.orange,
+        duration: Duration(seconds: 5),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -482,22 +683,26 @@ class _DocumentItem extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              docUrl.split('/').last,
+              widget.docUrl.split('/').last,
               style: const TextStyle(fontSize: 14),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           IconButton(
             icon: const Icon(Icons.visibility, size: 18),
-            onPressed: () {
-              // Implement document viewing
-            },
+            onPressed: _isDownloading ? null : _viewDocument,
+            tooltip: 'View document',
           ),
           IconButton(
-            icon: const Icon(Icons.download, size: 18),
-            onPressed: () {
-              // Implement document download
-            },
+            icon: _isDownloading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download, size: 18),
+            onPressed: _isDownloading ? null : _downloadDocument,
+            tooltip: 'Download document',
           ),
         ],
       ),
